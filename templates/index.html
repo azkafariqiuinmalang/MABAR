@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MABAR — Skrining Dini Risiko CTS Berbasis ANN untuk Gamer Indonesia</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/mabar-icon.svg') }}" />
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#F4F6FB',
+            brand: '#4E42F5',
+            cta: '#2B2E3B',
+            ink: '#181B29',
+            muted: '#64748B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Design System Tokens & Micro-Interactions -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ====================================================================
+         LEFT SLIM ICON RAIL (Desktop >= 1024px)
+         ==================================================================== -->
+    <aside class="icon-rail" aria-label="Navigasi Utama MABAR">
+      <!-- Top: MABAR Iconic Shield-M & Neural Pulse Logo -->
+      <button type="button" class="group flex flex-col items-center focus:outline-none" data-nav-target="screening" title="MABAR — Beranda Skrining">
+        <img
+          src="{{ url_for('static', filename='img/mabar-icon.svg') }}"
+          alt="Logo MABAR"
+          class="w-11 h-11 rounded-[14px] shadow-[0_8px_20px_-4px_rgba(78,66,245,0.45)] transition-transform group-hover:scale-105"
+        />
+      </button>
+
+      <!-- Middle: 4 Main Navigation Icons -->
+      <nav class="flex flex-col items-center gap-3" aria-label="Menu Halaman">
+        <button type="button" class="rail-btn active" data-tab="screening" aria-label="Skrining Dini CTS" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          <span class="rail-tooltip">Skrining Dini CTS</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-tab="history" aria-label="Riwayat Skrining Sesi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path d="M9 12h6" />
+            <path d="M9 16h4" />
+          </svg>
+          <span id="rail-history-badge" class="rail-badge hidden tabular-nums">0</span>
+          <span class="rail-tooltip">Riwayat Skrining</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-tab="phalen" aria-label="Tes Phalen 60 Detik & Peregangan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 1.5" />
+            <path d="M9 2h6" />
+            <path d="M12 2v3" />
+          </svg>
+          <span class="rail-tooltip">Tes Phalen &amp; Peregangan</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-tab="architecture" aria-label="Arsitektur & Transparansi Model ANN">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="6" r="2.2" />
+            <circle cx="5" cy="18" r="2.2" />
+            <circle cx="12" cy="12" r="2.2" />
+            <circle cx="19" cy="6" r="2.2" />
+            <circle cx="19" cy="18" r="2.2" />
+            <path d="M7 7l3.2 3.4M7 17l3.2-3.4M14 10.6L17 7M14 13.4L17 17" />
+          </svg>
+          <span class="rail-tooltip">Transparansi Model ANN</span>
+        </button>
+      </nav>
+
+      <!-- Bottom: Disclaimer Info & Quick Reset -->
+      <div class="flex flex-col items-center gap-2">
+        <button type="button" id="btn-open-disclaimer" class="rail-btn" aria-label="Informasi & Penafian Medis">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span class="rail-tooltip">Penafian Medis</span>
+        </button>
+
+        <button type="button" id="btn-rail-reset" class="rail-btn" aria-label="Reset Form Skrining">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span class="rail-tooltip">Reset Form</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN CONTENT SHELL
+         ==================================================================== -->
+    <div class="main-shell">
+      <!-- TOP UTILITY BAR (64px) -->
+      <header class="top-bar px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <!-- Left: Search Pill + Date + Active ANN Status Pill -->
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <!-- Mobile Logo Mark -->
+          <img
+            src="{{ url_for('static', filename='img/mabar-icon.svg') }}"
+            alt="Logo MABAR"
+            class="lg:hidden w-9 h-9 rounded-xl flex-shrink-0 shadow-[0_6px_14px_-4px_rgba(78,66,245,0.4)]"
+          />
+
+          <div class="relative flex-1 max-w-sm">
+            <div class="search-pill flex items-center gap-2 px-3.5 py-2">
+              <svg class="text-[#94A3B8] flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="global-search"
+                type="search"
+                placeholder="Cari fitur, panduan Phalen, atau riwayat..."
+                autocomplete="off"
+                class="w-full bg-transparent text-[13px] font-medium text-[#181B29] placeholder-[#94A3B8] focus:outline-none"
+              />
+            </div>
+            <!-- Instant Search Results Popover -->
+            <div id="global-search-results" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[#E8EDF5] shadow-[0_14px_34px_-6px_rgba(24,27,41,0.14)] overflow-hidden z-50"></div>
+          </div>
+
+          <div class="hidden xl:flex items-center gap-2.5 text-[12px] font-semibold text-[#64748B] whitespace-nowrap">
+            <span id="topbar-date">Hari ini</span>
+            <span class="text-[#CBD5E1]">•</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECEBFF] text-[#4E42F5] font-semibold">
+              <span class="w-2 h-2 rounded-full bg-[#4E42F5] animate-pulse"></span>
+              <span id="topbar-model-status">Model ANN Siap • 8 Fitur</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Quick Circular Icons + MABAR v1.0 Badge -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            data-nav-target="phalen"
+            title="Panduan Tes Phalen 60 Detik"
+            class="w-9 h-9 rounded-full bg-white border border-[#E8EDF5] flex items-center justify-center text-[#64748B] hover:text-[#4E42F5] hover:border-[#4E42F5] transition-colors"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-nav-target="architecture"
+            title="Arsitektur & Transparansi Model ANN"
+            class="w-9 h-9 rounded-full bg-white border border-[#E8EDF5] flex items-center justify-center text-[#64748B] hover:text-[#4E42F5] hover:border-[#4E42F5] transition-colors"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+            </svg>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-white border border-[#E8EDF5]">
+            <img src="{{ url_for('static', filename='img/mabar-icon.svg') }}" alt="MABAR" class="w-6 h-6 rounded-md" />
+            <span class="text-[12px] font-bold text-[#181B29]">MABAR <span class="text-[#64748B] font-semibold">v1.0</span></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN BENTO WORKSPACE -->
+      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
+
+        <!-- ================================================================
+             HALAMAN 1: SKRINING DINI CTS (DEFAULT BERANDA UTAMA)
+             ================================================================ -->
+        <section id="tab-screening" class="tab-panel active" aria-labelledby="heading-screening">
+          <!-- Page Greeting & Quick Demo Presets -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h1 id="heading-screening" class="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#181B29]">
+                  Halo, Gamer!
+                </h1>
+                <span class="status-pill status-pill-info hidden sm:inline-flex">Skrining Dini CTS</span>
+              </div>
+              <p class="text-[13px] sm:text-[14px] text-[#64748B] mt-1 font-medium">
+                Cek estimasi risiko <strong class="text-[#181B29] font-semibold">Carpal Tunnel Syndrome</strong> pergelangan tanganmu dalam &lt; 1 menit dengan model ANN.
+              </p>
+            </div>
+
+            <!-- Preset Demo Presentasi + Reset -->
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 flex-shrink-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mr-0.5 whitespace-nowrap">Preset Demo:</span>
+              <button type="button" class="preset-chip whitespace-nowrap" data-preset="santai">
+                <span class="status-dot bg-[#5CE08E]"></span>
+                Gamer Santai
+              </button>
+              <button type="button" class="preset-chip whitespace-nowrap" data-preset="rutin">
+                <span class="status-dot bg-[#FBD865]"></span>
+                Gamer Rutin
+              </button>
+              <button type="button" class="preset-chip whitespace-nowrap" data-preset="hardcore">
+                <span class="status-dot bg-[#F49062]"></span>
+                Pro / Hardcore
+              </button>
+              <button type="button" id="btn-reset-form" class="btn-pill-soft text-[12px] px-3 py-1.5 text-[#64748B] hover:text-[#181B29] whitespace-nowrap">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Kartu KPI Ringkas Profil Input (Adaptasi 3 Kartu KPI Putih Referensi) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div class="bento-subcard p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[12px] font-semibold text-[#64748B]">Durasi Main / Hari</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span id="kpi-durasi-val" class="text-[24px] font-extrabold text-[#181B29] tabular-nums">4,0</span>
+                  <span class="text-[12px] font-semibold text-[#64748B]">jam</span>
+                </div>
+              </div>
+              <span id="kpi-durasi-pill" class="status-pill status-pill-medium">Waspada</span>
+            </div>
+
+            <div class="bento-subcard p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[12px] font-semibold text-[#64748B]">Skor Nyeri NPRS</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span id="kpi-nyeri-val" class="text-[24px] font-extrabold text-[#181B29] tabular-nums">3</span>
+                  <span class="text-[12px] font-semibold text-[#64748B]">/ 10</span>
+                </div>
+              </div>
+              <span id="kpi-nyeri-pill" class="status-pill status-pill-low">Ringan</span>
+            </div>
+
+            <div class="bento-subcard p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[12px] font-semibold text-[#64748B]">Status Tes Phalen</p>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span id="kpi-phalen-val" class="text-[20px] font-extrabold text-[#181B29]">Negatif</span>
+                  <span class="text-[12px] font-semibold text-[#64748B]">(0)</span>
+                </div>
+              </div>
+              <span id="kpi-phalen-pill" class="status-pill status-pill-low">Aman</span>
+            </div>
+          </div>
+
+          <!-- 12-COLUMN BENTO GRID: FORM (7 COLS) + HASIL & GRAFIK (5 COLS) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT 7 COLUMNS: FORM SKRINING MANDIRI 8 FITUR -->
+            <form id="screening-form" class="bento-card p-5 sm:p-6 lg:col-span-7" novalidate>
+              <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#E8EDF5]">
+                <div>
+                  <h2 class="text-[16px] font-bold text-[#181B29]">Form Skrining Mandiri (8 Fitur Input)</h2>
+                  <p class="text-[12px] text-[#64748B] mt-0.5">Sesuaikan slider sesuai kondisi 2 minggu terakhir. Urutan fitur disinkronkan 1:1 dengan model ANN.</p>
+                </div>
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E8EDF5] text-[11px] font-semibold text-[#64748B]">
+                  8 Parameter
+                </span>
+              </div>
+
+              <!-- GRUP A: KEBIASAAN & ERGONOMI (3 FITUR) -->
+              <div class="mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="w-6 h-6 rounded-lg bg-[#ECEBFF] text-[#4E42F5] text-[12px] font-extrabold flex items-center justify-center">A</span>
+                  <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#181B29]">Kebiasaan &amp; Ergonomi Bermain</h3>
+                </div>
+
+                <div class="space-y-4">
+                  <!-- f0: durasi_main_jam_hari -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-durasi_main_jam_hari" class="text-[13px] font-semibold text-[#181B29]">
+                        1. Rata-rata Durasi Main Game per Hari
+                      </label>
+                      <span id="badge-durasi_main_jam_hari" class="status-pill status-pill-info tabular-nums">4,0 jam — Rutin</span>
+                    </div>
+                    <input
+                      id="input-durasi_main_jam_hari"
+                      name="durasi_main_jam_hari"
+                      type="range"
+                      min="0.5"
+                      max="12.0"
+                      step="0.1"
+                      value="4.0"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5 tabular-nums">
+                      <span>0,5 jam</span>
+                      <span>6,0 jam</span>
+                      <span>12,0 jam</span>
+                    </div>
+                  </div>
+
+                  <!-- f1: posisi_pergelangan_menekuk -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-posisi_pergelangan_menekuk" class="text-[13px] font-semibold text-[#181B29]">
+                        2. Posisi Pergelangan Tangan Menekuk Saat Bermain
+                      </label>
+                      <span id="badge-posisi_pergelangan_menekuk" class="status-pill status-pill-info tabular-nums">3 — Kadang menekuk</span>
+                    </div>
+                    <input
+                      id="input-posisi_pergelangan_menekuk"
+                      name="posisi_pergelangan_menekuk"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="3"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5">
+                      <span>1 · Selalu netral</span>
+                      <span>3 · Kadang</span>
+                      <span>5 · Menekuk tajam</span>
+                    </div>
+                  </div>
+
+                  <!-- f2: frekuensi_jeda_istirahat -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-frekuensi_jeda_istirahat" class="text-[13px] font-semibold text-[#181B29] flex items-center gap-1.5">
+                        <span>3. Frekuensi Jeda Istirahat</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold">Protektif</span>
+                      </label>
+                      <span id="badge-frekuensi_jeda_istirahat" class="status-pill status-pill-low tabular-nums">3 — Kadang tiap 1–2 jam</span>
+                    </div>
+                    <input
+                      id="input-frekuensi_jeda_istirahat"
+                      name="frekuensi_jeda_istirahat"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="3"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5">
+                      <span>1 · Tidak pernah</span>
+                      <span>3 · Kadang</span>
+                      <span>5 · Rutin 30–60 mnt</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GRUP B: GEJALA FISIK & UJI MANDIRI (5 FITUR) -->
+              <div class="mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="w-6 h-6 rounded-lg bg-[#ECEBFF] text-[#4E42F5] text-[12px] font-extrabold flex items-center justify-center">B</span>
+                  <h3 class="text-[13px] font-bold uppercase tracking-wider text-[#181B29]">Gejala Fisik &amp; Uji Mandiri</h3>
+                </div>
+
+                <div class="space-y-4">
+                  <!-- f3: nyeri_pergelangan_nprs -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-nyeri_pergelangan_nprs" class="text-[13px] font-semibold text-[#181B29]">
+                        4. Tingkat Nyeri Pergelangan (Skala NPRS 0–10)
+                      </label>
+                      <span id="badge-nyeri_pergelangan_nprs" class="status-pill status-pill-low tabular-nums">3 — Nyeri ringan</span>
+                    </div>
+                    <input
+                      id="input-nyeri_pergelangan_nprs"
+                      name="nyeri_pergelangan_nprs"
+                      type="range"
+                      min="0"
+                      max="10"
+                      step="1"
+                      value="3"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5 tabular-nums">
+                      <span>0 · Tidak nyeri</span>
+                      <span>5 · Sedang</span>
+                      <span>10 · Nyeri berat</span>
+                    </div>
+                  </div>
+
+                  <!-- f4: kesemutan_atau_kebas -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-kesemutan_atau_kebas" class="text-[13px] font-semibold text-[#181B29]">
+                        5. Frekuensi Kesemutan atau Kebas di Jari
+                      </label>
+                      <span id="badge-kesemutan_atau_kebas" class="status-pill status-pill-info tabular-nums">2 — Jarang</span>
+                    </div>
+                    <input
+                      id="input-kesemutan_atau_kebas"
+                      name="kesemutan_atau_kebas"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="2"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5">
+                      <span>1 · Tidak pernah</span>
+                      <span>3 · Kadang</span>
+                      <span>5 · Menetap</span>
+                    </div>
+                  </div>
+
+                  <!-- f5: gejala_memburuk_malam_hari -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-gejala_memburuk_malam_hari" class="text-[13px] font-semibold text-[#181B29]">
+                        6. Gejala Memburuk Saat Malam Hari / Tidur
+                      </label>
+                      <span id="badge-gejala_memburuk_malam_hari" class="status-pill status-pill-info tabular-nums">2 — Jarang</span>
+                    </div>
+                    <input
+                      id="input-gejala_memburuk_malam_hari"
+                      name="gejala_memburuk_malam_hari"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="2"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5">
+                      <span>1 · Tidak pernah</span>
+                      <span>3 · Kadang</span>
+                      <span>5 · Sering terbangun</span>
+                    </div>
+                  </div>
+
+                  <!-- f6: penurunan_kekuatan_genggaman -->
+                  <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <label for="input-penurunan_kekuatan_genggaman" class="text-[13px] font-semibold text-[#181B29]">
+                        7. Penurunan Kekuatan Genggaman Tangan
+                      </label>
+                      <span id="badge-penurunan_kekuatan_genggaman" class="status-pill status-pill-info tabular-nums">2 — Sedikit lelah</span>
+                    </div>
+                    <input
+                      id="input-penurunan_kekuatan_genggaman"
+                      name="penurunan_kekuatan_genggaman"
+                      type="range"
+                      min="1"
+                      max="5"
+                      step="1"
+                      value="2"
+                      class="mabar-slider"
+                    />
+                    <div class="flex justify-between text-[11px] font-medium text-[#94A3B8] mt-1.5">
+                      <span>1 · Normal / kuat</span>
+                      <span>3 · Kadang lemah</span>
+                      <span>5 · Sangat lemah</span>
+                    </div>
+                  </div>
+
+                  <!-- f7: tes_phalen_mandiri -->
+                  <div id="phalen-field-box" class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <span class="text-[13px] font-semibold text-[#181B29]">
+                        8. Hasil Tes Phalen Mandiri (Tahan 60 Detik)
+                      </span>
+                      <button
+                        type="button"
+                        data-nav-target="phalen"
+                        class="text-[12px] font-bold text-[#4E42F5] hover:text-[#3D32D9] inline-flex items-center gap-1 transition-colors"
+                      >
+                        Buka Timer 60 Detik
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M5 12h14" />
+                          <path d="m12 5 7 7-7 7" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <input type="hidden" id="input-tes_phalen_mandiri" name="tes_phalen_mandiri" value="0" />
+                    <div class="phalen-toggle" role="radiogroup" aria-label="Hasil Tes Phalen Mandiri">
+                      <button type="button" id="phalen-btn-0" class="phalen-option active-neg" data-phalen-value="0" aria-pressed="true">
+                        <span class="status-dot bg-[#5CE08E]"></span>
+                        <span>Negatif (0) · Tidak Kesemutan</span>
+                      </button>
+                      <button type="button" id="phalen-btn-1" class="phalen-option" data-phalen-value="1" aria-pressed="false">
+                        <span class="status-dot bg-[#F49062]"></span>
+                        <span>Positif (1) · Ada Kesemutan</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Dark CTA Submit Button -->
+              <button type="submit" id="btn-analyze" class="btn-cta-dark w-full py-3.5 px-6 text-[14px] flex items-center justify-center gap-2.5">
+                <svg id="btn-analyze-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                <svg id="btn-analyze-spinner" class="hidden animate-spin-fast" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="9" stroke-opacity="0.25" />
+                  <path d="M21 12a9 9 0 0 0-9-9" stroke-linecap="round" />
+                </svg>
+                <span id="btn-analyze-text">Analisis Risiko CTS</span>
+              </button>
+            </form>
+
+            <!-- RIGHT 5 COLUMNS: HERO CARD + DONUT SOFTMAX + BAR CHART 8 FAKTOR -->
+            <div id="results-panel" class="lg:col-span-5 flex flex-col gap-5">
+              <!-- KARTU HERO ELECTRIC INDIGO (#4E42F5) -->
+              <div class="hero-card p-6">
+                <div class="flex items-start justify-between gap-3 relative z-10">
+                  <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                      Estimasi Risiko CTS (ANN)
+                    </span>
+                    <h2 id="hero-risk-label" class="text-[24px] sm:text-[26px] font-extrabold tracking-tight text-white mt-1.5">
+                      Siap Menganalisis
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    id="btn-hero-scroll-rec"
+                    title="Lihat Rekomendasi Ergonomi"
+                    class="w-10 h-10 rounded-full bg-white text-[#2B2E3B] flex items-center justify-center flex-shrink-0 shadow-md hover:scale-105 transition-transform"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 17 17 7" />
+                      <path d="M7 7h10v10" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="flex items-end justify-between gap-3 mt-5 relative z-10">
+                  <div>
+                    <p class="text-[11px] font-semibold text-white/75 uppercase tracking-wider">Keyakinan Softmax</p>
+                    <p id="hero-confidence" class="text-[36px] leading-none font-extrabold text-white mt-1 tabular-nums">
+                      --%
+                    </p>
+                  </div>
+                  <span id="hero-status-chip" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-white text-[12px] font-semibold border border-white/20">
+                    <span id="hero-status-dot" class="status-dot bg-[#7E9AF7]"></span>
+                    <span id="hero-status-text">Menunggu Input</span>
+                  </span>
+                </div>
+
+                <p id="hero-caption" class="text-[12px] text-white/80 mt-4 pt-3.5 border-t border-white/15 relative z-10">
+                  Tekan <strong>Analisis Risiko CTS</strong> atau pilih salah satu <strong>Preset Demo</strong> untuk melihat hasil inferensi model ANN.
+                </p>
+              </div>
+
+              <!-- KARTU DONUT CHART PROBABILITAS SOFTMAX -->
+              <div class="bento-card p-5">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-[15px] font-bold text-[#181B29]">Probabilitas Softmax (ANN)</h3>
+                    <p class="text-[12px] text-[#64748B]">Distribusi 3 kelas output jaringan saraf</p>
+                  </div>
+                  <span id="softmax-total-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E8EDF5] text-[#64748B] tabular-nums">
+                    Total 100%
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                  <div class="sm:col-span-6 relative h-[170px] flex items-center justify-center">
+                    <canvas id="softmax-donut-chart" aria-label="Grafik Donut Probabilitas Softmax"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Kelas Utama</span>
+                      <span id="donut-center-label" class="text-[14px] font-extrabold text-[#181B29] mt-0.5">--</span>
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-6 space-y-2.5">
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#5CE08E]"></span>
+                        <span class="text-[13px] font-semibold text-[#181B29]">Rendah</span>
+                      </div>
+                      <span id="prob-rendah" class="text-[13px] font-bold text-[#15803D] tabular-nums">0,00%</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#FBD865]"></span>
+                        <span class="text-[13px] font-semibold text-[#181B29]">Sedang</span>
+                      </div>
+                      <span id="prob-sedang" class="text-[13px] font-bold text-[#B45309] tabular-nums">0,00%</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#F49062]"></span>
+                        <span class="text-[13px] font-semibold text-[#181B29]">Tinggi</span>
+                      </div>
+                      <span id="prob-tinggi" class="text-[13px] font-bold text-[#B91C1C] tabular-nums">0,00%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KARTU ROUNDED BAR CHART PROFIL 8 FAKTOR -->
+              <div class="bento-card p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="text-[15px] font-bold text-[#181B29]">Profil Beban 8 Faktor Risiko</h3>
+                    <p class="text-[12px] text-[#64748B]">Skor beban visual 0–100% tiap parameter (Jeda dibalik)</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#ECEBFF] text-[#4E42F5]">Live</span>
+                </div>
+                <div class="h-[205px] w-full">
+                  <canvas id="factors-bar-chart" aria-label="Grafik Batang Profil 8 Faktor Risiko"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOWER BENTO ROW: REKOMENDASI ERGONOMI + DUAL QUICK ACTION CARD -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
+            <!-- Rekomendasi Ergonomi Personal -->
+            <div id="rekomendasi-card" class="bento-card p-5 sm:p-6 lg:col-span-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-[16px] font-bold text-[#181B29]">Rekomendasi Ergonomi Personal</h3>
+                  <p class="text-[12px] text-[#64748B]">Langkah preventif yang disesuaikan dengan kategori risiko hasil ANN</p>
+                </div>
+                <span id="rec-risk-pill" class="status-pill status-pill-info">Panduan Umum</span>
+              </div>
+
+              <ol id="recommendations-list" class="space-y-3">
+                <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                  <span class="w-6 h-6 rounded-full bg-[#ECEBFF] text-[#4E42F5] text-[12px] font-extrabold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  <p class="text-[13px] text-[#181B29] leading-relaxed font-medium">
+                    Isi 8 parameter kebiasaan bermain &amp; gejala fisik pada formulir di atas, lalu tekan <strong>Analisis Risiko CTS</strong> untuk mendapatkan rekomendasi personal.
+                  </p>
+                </li>
+                <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                  <span class="w-6 h-6 rounded-full bg-[#ECEBFF] text-[#4E42F5] text-[12px] font-extrabold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                  <p class="text-[13px] text-[#181B29] leading-relaxed font-medium">
+                    Belum yakin dengan hasil Tes Phalen? Gunakan <strong>Timer 60 Detik</strong> bawaan sebelum mengirim data skrining.
+                  </p>
+                </li>
+                <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                  <span class="w-6 h-6 rounded-full bg-[#ECEBFF] text-[#4E42F5] text-[12px] font-extrabold flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                  <p class="text-[13px] text-[#181B29] leading-relaxed font-medium">
+                    Biasakan jeda peregangan ringan selama 3–5 menit setiap satu jam bermain untuk mengurangi tekanan pada saraf medianus.
+                  </p>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Dual Ergonomics Quick Action Card + Center Dark Orb (Ref DESIGN.md Section 5) -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+              <div class="dual-action-wrap flex-1">
+                <!-- Left Card: Timer Tes Phalen 60 Detik -->
+                <button
+                  type="button"
+                  data-nav-target="phalen"
+                  class="bento-card p-5 text-left flex flex-col justify-between hover:border-[#4E42F5] transition-all group"
+                >
+                  <div class="w-10 h-10 rounded-2xl bg-[#ECEBFF] text-[#4E42F5] flex items-center justify-center mb-4">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="13" r="8" />
+                      <path d="M12 9v4l2.5 1.5" />
+                      <path d="M9 2h6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-[22px] font-extrabold text-[#181B29] tabular-nums">60 Detik</p>
+                    <p class="text-[13px] font-bold text-[#181B29] mt-0.5 group-hover:text-[#4E42F5] transition-colors">Timer Tes Phalen</p>
+                    <p class="text-[12px] text-[#64748B] mt-1">Uji mandiri lalu terapkan langsung ke form</p>
+                  </div>
+                </button>
+
+                <!-- Center Dark Circular Action Orb -->
+                <button
+                  type="button"
+                  data-nav-target="phalen"
+                  title="Buka Panduan Tes Phalen & Peregangan"
+                  class="dual-center-orb"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </button>
+
+                <!-- Right Card: Saran Peregangan Prioritas -->
+                <button
+                  type="button"
+                  data-nav-target="phalen"
+                  data-scroll-target="stretches-section"
+                  class="bento-card p-5 text-left flex flex-col justify-between hover:border-[#4E42F5] transition-all group"
+                >
+                  <div class="w-10 h-10 rounded-2xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center mb-4">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+                      <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
+                      <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
+                      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-[22px] font-extrabold text-[#181B29] tabular-nums">4 Gerakan</p>
+                    <p class="text-[13px] font-bold text-[#181B29] mt-0.5 group-hover:text-[#4E42F5] transition-colors">Peregangan Prioritas</p>
+                    <p class="text-[12px] text-[#64748B] mt-1">Prayer Stretch, Tendon Gliding &amp; jeda rutin</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PENAFIAAN MEDIS (DISCLAIMER) WAJIB -->
+          <div class="mt-5 p-4 rounded-[18px] bg-white border border-[#E8EDF5] flex items-start gap-3 shadow-[0_4px_16px_-4px_rgba(24,27,41,0.03)]">
+            <div class="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#3B5BDB] flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+            </div>
+            <p class="text-[12px] sm:text-[13px] text-[#64748B] leading-relaxed">
+              <strong class="text-[#181B29] font-bold">Penafian Medis:</strong> MABAR adalah alat skrining dini berbasis Artificial Neural Network untuk edukasi ergonomi, bukan diagnosis medis pasti. Konsultasikan ke dokter atau fisioterapis jika keluhan menetap.
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             HALAMAN 2: RIWAYAT SKRINING SESI (ADAPTASI "ORDER LIST")
+             ================================================================ -->
+        <section id="tab-history" class="tab-panel" aria-labelledby="heading-history">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              <h1 id="heading-history" class="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#181B29]">
+                Riwayat Skrining Sesi
+              </h1>
+              <p class="text-[13px] sm:text-[14px] text-[#64748B] mt-1 font-medium">
+                Tersimpan secara lokal di browser (<code class="font-mono text-[12px] text-[#4E42F5]">localStorage</code>) untuk membandingkan hasil uji coba tanpa menyimpan identitas pribadi.
+              </p>
+            </div>
+            <button type="button" data-nav-target="screening" class="btn-cta-dark px-5 py-2.5 text-[13px] inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Skrining Baru</span>
+            </button>
+          </div>
+
+          <!-- 4 KARTU BERPITA WARNA (TOP-CAP RIBBON CARDS) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div class="ribbon-card ribbon-info">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Total Skrining</p>
+                <p id="stat-total" class="text-[30px] font-extrabold text-[#181B29] mt-1 tabular-nums">0</p>
+                <span class="status-pill status-pill-info mt-2">Semua Sesi</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-low">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Risiko Rendah</p>
+                <p id="stat-low" class="text-[30px] font-extrabold text-[#181B29] mt-1 tabular-nums">0</p>
+                <span class="status-pill status-pill-low mt-2">Kelas 0 · Aman</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-medium">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Risiko Sedang</p>
+                <p id="stat-medium" class="text-[30px] font-extrabold text-[#181B29] mt-1 tabular-nums">0</p>
+                <span class="status-pill status-pill-medium mt-2">Kelas 1 · Waspada</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-high">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Risiko Tinggi</p>
+                <p id="stat-high" class="text-[30px] font-extrabold text-[#181B29] mt-1 tabular-nums">0</p>
+                <span class="status-pill status-pill-high mt-2">Kelas 2 · Prioritas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL TABEL RIWAYAT + TOOLBAR -->
+          <div class="bento-card overflow-hidden">
+            <!-- Toolbar: Search + Filter Chips + Export CSV + Clear -->
+            <div class="p-4 sm:p-5 border-b border-[#E8EDF5] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="search-pill flex items-center gap-2 px-3.5 py-1.5 w-full sm:w-60 bg-[#F8FAFC]">
+                  <svg class="text-[#94A3B8] flex-shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input id="history-search" type="search" placeholder="Cari ID atau status..." class="w-full bg-transparent text-[13px] font-medium text-[#181B29] placeholder-[#94A3B8] focus:outline-none" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter kelas risiko">
+                  <button type="button" class="filter-chip active" data-history-filter="all">Semua</button>
+                  <button type="button" class="filter-chip" data-history-filter="Rendah">Rendah</button>
+                  <button type="button" class="filter-chip" data-history-filter="Sedang">Sedang</button>
+                  <button type="button" class="filter-chip" data-history-filter="Tinggi">Tinggi</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-export-csv" class="btn-pill-soft px-4 py-2 text-[12px] inline-flex items-center gap-1.5 text-[#181B29]">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Export CSV</span>
+                </button>
+
+                <button type="button" id="btn-clear-history" class="btn-pill-soft px-3.5 py-2 text-[12px] text-[#64748B] hover:text-[#B91C1C]">
+                  Hapus Riwayat
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto">
+              <table class="mabar-table">
+                <thead>
+                  <tr>
+                    <th>ID Sesi</th>
+                    <th>Waktu</th>
+                    <th>Durasi (Jam)</th>
+                    <th>Nyeri (NPRS)</th>
+                    <th>Tes Phalen</th>
+                    <th>Keyakinan (%)</th>
+                    <th>Status Risiko</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <!-- Rendered dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="history-empty-state" class="p-10 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-[#EEF2FF] text-[#4E42F5] flex items-center justify-center mx-auto mb-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                </svg>
+              </div>
+              <p class="text-[15px] font-bold text-[#181B29]">Belum Ada Riwayat Skrining</p>
+              <p class="text-[13px] text-[#64748B] mt-1 max-w-md mx-auto">
+                Jalankan skrining pertama atau klik salah satu <strong>Preset Demo</strong> di halaman utama untuk mulai merekam hasil sesi.
+              </p>
+              <button type="button" data-nav-target="screening" class="btn-brand px-5 py-2.5 text-[13px] mt-4">
+                Mulai Skrining Sekarang
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             HALAMAN 3: PANDUAN TES PHALEN 60 DETIK & PEREGANGAN
+             ================================================================ -->
+        <section id="tab-phalen" class="tab-panel" aria-labelledby="heading-phalen">
+          <div class="mb-5">
+            <h1 id="heading-phalen" class="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#181B29]">
+              Tes Phalen 60 Detik &amp; Peregangan
+            </h1>
+            <p class="text-[13px] sm:text-[14px] text-[#64748B] mt-1 font-medium">
+              Lakukan uji mandiri selama 60 detik untuk mengisi fitur ke-8 secara akurat, lalu pelajari 4 gerakan peregangan aman untuk gamer.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT 5 COLS: INTERACTIVE 60-SECOND TIMER -->
+            <div class="bento-card p-6 lg:col-span-5 flex flex-col items-center text-center">
+              <div class="w-full flex items-center justify-between mb-4">
+                <h2 class="text-[16px] font-bold text-[#181B29]">Timer Hitung Mundur</h2>
+                <span id="timer-status-pill" class="status-pill status-pill-info">Siap</span>
+              </div>
+
+              <!-- Circular SVG Countdown Ring -->
+              <div class="relative w-52 h-52 my-2 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+                  <circle class="timer-ring-track" cx="100" cy="100" r="84" />
+                  <circle
+                    id="timer-progress-circle"
+                    class="timer-ring-progress"
+                    cx="100"
+                    cy="100"
+                    r="84"
+                    stroke-dasharray="527.79"
+                    stroke-dashoffset="0"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="timer-display" class="text-[42px] font-extrabold text-[#181B29] tabular-nums tracking-tight">01:00</span>
+                  <span id="timer-subtext" class="text-[12px] font-semibold text-[#64748B] mt-1">Tahan posisi 60 detik</span>
+                </div>
+              </div>
+
+              <!-- Timer Control Buttons -->
+              <div class="flex items-center justify-center gap-2.5 w-full mt-4">
+                <button type="button" id="btn-timer-start" class="btn-cta-dark flex-1 py-2.5 px-4 text-[13px]">
+                  Mulai
+                </button>
+                <button type="button" id="btn-timer-pause" class="btn-pill-soft flex-1 py-2.5 px-4 text-[13px]" disabled>
+                  Jeda
+                </button>
+                <button type="button" id="btn-timer-reset" class="btn-pill-soft py-2.5 px-4 text-[13px] text-[#64748B]">
+                  Reset
+                </button>
+              </div>
+
+              <!-- Direct Apply Result Buttons to Screening Form -->
+              <div class="w-full mt-6 pt-5 border-t border-[#E8EDF5]">
+                <p class="text-[12px] font-bold text-[#181B29] mb-2.5">
+                  Terapkan Hasil Tes ke Form Skrining:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    id="btn-apply-phalen-0"
+                    class="py-2.5 px-3.5 rounded-xl bg-[#DCFCE7] hover:bg-[#BBF7D0] text-[#15803D] text-[12px] font-bold transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span class="status-dot bg-[#15803D]"></span>
+                    Negatif (0) · Aman
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-apply-phalen-1"
+                    class="py-2.5 px-3.5 rounded-xl bg-[#FEE2E2] hover:bg-[#FECACA] text-[#B91C1C] text-[12px] font-bold transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span class="status-dot bg-[#B91C1C]"></span>
+                    Positif (1) · Kesemutan
+                  </button>
+                </div>
+                <p class="text-[11px] text-[#94A3B8] mt-2.5 leading-relaxed">
+                  Hentikan segera jika timbul nyeri tajam. Pilih <strong>Positif (1)</strong> bila muncul kesemutan/kebas pada ibu jari, telunjuk, jari tengah, atau sisi dalam jari manis.
+                </p>
+              </div>
+            </div>
+
+            <!-- RIGHT 7 COLS: 3 LANGKAH TES PHALEN + 4 KARTU PEREGANGAN -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              <!-- 3 Langkah Tes Phalen -->
+              <div class="bento-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <h2 class="text-[16px] font-bold text-[#181B29]">Cara Melakukan Tes Phalen Mandiri</h2>
+                  <span class="status-pill status-pill-info">3 Langkah</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <span class="w-7 h-7 rounded-xl bg-[#4E42F5] text-white text-[12px] font-extrabold flex items-center justify-center mb-3">1</span>
+                    <h3 class="text-[13px] font-bold text-[#181B29]">Satukan Punggung Tangan</h3>
+                    <p class="text-[12px] text-[#64748B] mt-1.5 leading-relaxed">
+                      Duduk santai, lalu tempelkan kedua punggung telapak tangan di depan dada dengan jari menghadap ke bawah.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <span class="w-7 h-7 rounded-xl bg-[#4E42F5] text-white text-[12px] font-extrabold flex items-center justify-center mb-3">2</span>
+                    <h3 class="text-[13px] font-bold text-[#181B29]">Tekuk 90° Tanpa Dipaksa</h3>
+                    <p class="text-[12px] text-[#64748B] mt-1.5 leading-relaxed">
+                      Biarkan pergelangan menekuk alami sekitar 90°, siku rileks sejajar dada, jangan ditekan paksa.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <span class="w-7 h-7 rounded-xl bg-[#4E42F5] text-white text-[12px] font-extrabold flex items-center justify-center mb-3">3</span>
+                    <h3 class="text-[13px] font-bold text-[#181B29]">Amati Selama 60 Detik</h3>
+                    <p class="text-[12px] text-[#64748B] mt-1.5 leading-relaxed">
+                      Nyalakan timer. Jika muncul kesemutan/kebas di area saraf medianus dalam 60 detik, hasilnya <strong>Positif</strong>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Gerakan Peregangan Aman untuk Gamer -->
+              <div id="stretches-section" class="bento-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h2 class="text-[16px] font-bold text-[#181B29]">4 Gerakan Peregangan &amp; Ergonomi Aman</h2>
+                    <p class="text-[12px] text-[#64748B]">Lakukan perlahan tanpa rasa nyeri sebelum dan sesudah sesi mabar</p>
+                  </div>
+                  <span class="status-pill status-pill-low">Preventif</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <h3 class="text-[14px] font-bold text-[#181B29]">1. Prayer Stretch</h3>
+                      <span class="text-[11px] font-bold text-[#4E42F5] bg-[#ECEBFF] px-2 py-0.5 rounded-full">15–30 dtk</span>
+                    </div>
+                    <p class="text-[12px] text-[#64748B] leading-relaxed">
+                      Satukan kedua telapak tangan di depan dada seperti berdoa, lalu turunkan perlahan mendekati pinggang hingga terasa regangan lembut di lengan bawah.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <h3 class="text-[14px] font-bold text-[#181B29]">2. Wrist Flexor Stretch</h3>
+                      <span class="text-[11px] font-bold text-[#15803D] bg-[#DCFCE7] px-2 py-0.5 rounded-full">2–3× / sisi</span>
+                    </div>
+                    <p class="text-[12px] text-[#64748B] leading-relaxed">
+                      Luruskan satu lengan ke depan dengan telapak menghadap ke atas, lalu tarik lembut jari-jari ke arah tubuh dengan tangan satunya selama 15–20 detik.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <h3 class="text-[14px] font-bold text-[#181B29]">3. Tendon Gliding</h3>
+                      <span class="text-[11px] font-bold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-full">5–10 ulangan</span>
+                    </div>
+                    <p class="text-[12px] text-[#64748B] leading-relaxed">
+                      Gerakkan jari bertahap: lurus tegak → menekuk seperti kait (<em>hook</em>) → kepalan datar → kepalan penuh, tahan tiap posisi 3 detik untuk melancarkan luncuran tendon.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <h3 class="text-[14px] font-bold text-[#181B29]">4. Aturan Jeda 60 Menit</h3>
+                      <span class="text-[11px] font-bold text-[#3B5BDB] bg-[#EEF2FF] px-2 py-0.5 rounded-full">Wajib Rutin</span>
+                    </div>
+                    <p class="text-[12px] text-[#64748B] leading-relaxed">
+                      Setiap 45–60 menit bermain (<em>push rank</em> atau <em>scrim</em>), lepas mouse/HP selama 5 menit, kibaskan tangan rileks, dan periksa posisi siku agar sejajar meja.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             HALAMAN 4: ARSITEKTUR & TRANSPARANSI MODEL ANN
+             ================================================================ -->
+        <section id="tab-architecture" class="tab-panel" aria-labelledby="heading-architecture">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+            <div>
+              <h1 id="heading-architecture" class="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#181B29]">
+                Arsitektur &amp; Transparansi Model ANN
+              </h1>
+              <p class="text-[13px] sm:text-[14px] text-[#64748B] mt-1 font-medium">
+                Inferensi nyata dijalankan langsung oleh backend Python Flask menggunakan <code class="font-mono text-[12px] text-[#4E42F5]">model_ann_cts_gamer.keras</code> dan <code class="font-mono text-[12px] text-[#4E42F5]">scaler_cts.pkl</code>.
+              </p>
+            </div>
+            <span class="status-pill status-pill-info self-start sm:self-auto">TensorFlow / Keras + Scikit-Learn</span>
+          </div>
+
+          <!-- 4 KARTU METRIK EVALUASI UTAMA -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div class="ribbon-card ribbon-info">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Dataset Bersih</p>
+                <p id="metric-records" class="text-[28px] font-extrabold text-[#181B29] mt-1 tabular-nums">286</p>
+                <span class="text-[12px] font-semibold text-[#64748B]">record survei gamer</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-low">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Akurasi Data Uji</p>
+                <p id="metric-accuracy" class="text-[28px] font-extrabold text-[#181B29] mt-1 tabular-nums">77,59%</p>
+                <span class="text-[12px] font-semibold text-[#15803D]">Test Set Evaluation</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-medium">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Macro F1-Score</p>
+                <p id="metric-f1" class="text-[28px] font-extrabold text-[#181B29] mt-1 tabular-nums">77,28%</p>
+                <span class="text-[12px] font-semibold text-[#B45309]">Seimbang 3 Kelas</span>
+              </div>
+            </div>
+
+            <div class="ribbon-card ribbon-high">
+              <div class="p-4 sm:p-5">
+                <p class="text-[12px] font-semibold text-[#64748B]">Arsitektur &amp; Bobot</p>
+                <p id="metric-params" class="text-[28px] font-extrabold text-[#181B29] mt-1 tabular-nums">307</p>
+                <span id="metric-arch-short" class="text-[12px] font-semibold text-[#64748B]">8 → 16 → 8 → 3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIAGRAM BLOK ALUR PREPROCESSING -> ANN -->
+          <div class="bento-card p-5 sm:p-6 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-[16px] font-bold text-[#181B29]">Alur Pipeline Inferensi (Preprocessing → ANN)</h2>
+                <p class="text-[12px] text-[#64748B]">Struktur layer terverifikasi langsung dari objek model Keras aktif di server</p>
+              </div>
+              <span id="arch-summary-pill" class="font-mono-tech text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECEBFF] text-[#4E42F5]">
+                8 → 16 (ReLU) → Dropout 20% → 8 (ReLU) → 3 (Softmax)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-stretch">
+              <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5] flex flex-col justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Input Layer</span>
+                <p class="text-[15px] font-extrabold text-[#181B29] mt-1">8 Fitur</p>
+                <p class="text-[11px] text-[#64748B] mt-1">Vektor numerik urutan mutlak (1×8)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#EEF2FF] border border-[#C7D2FE] flex flex-col justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#3B5BDB]">Preprocessing</span>
+                <p class="text-[15px] font-extrabold text-[#181B29] mt-1">StandardScaler</p>
+                <p class="text-[11px] text-[#3B5BDB] font-mono-tech mt-1">z = (x − μ) / σ</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#4E42F5] text-white flex flex-col justify-between shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-white/75">Hidden Layer 1</span>
+                <p class="text-[15px] font-extrabold mt-1">Dense (16)</p>
+                <p class="text-[11px] text-white/85 mt-1">Aktivasi ReLU · <span id="layer-0-params" class="font-mono-tech">144</span> param</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] flex flex-col justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">Regularisasi</span>
+                <p class="text-[15px] font-extrabold text-[#181B29] mt-1">Dropout 20%</p>
+                <p class="text-[11px] text-[#B45309] mt-1">Cegah overfitting (rate 0.2)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#4E42F5] text-white flex flex-col justify-between shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-white/75">Hidden Layer 2</span>
+                <p class="text-[15px] font-extrabold mt-1">Dense (8)</p>
+                <p class="text-[11px] text-white/85 mt-1">Aktivasi ReLU · <span id="layer-2-params" class="font-mono-tech">136</span> param</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-[#2B2E3B] text-white flex flex-col justify-between shadow-sm">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-white/70">Output Layer</span>
+                <p class="text-[15px] font-extrabold mt-1">Dense (3)</p>
+                <p class="text-[11px] text-white/80 mt-1">Softmax · <span id="layer-3-params" class="font-mono-tech">27</span> param</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABEL LIVE NORMALISASI STANDARD SCALER (Z-SCORE) -->
+          <div class="bento-card overflow-hidden">
+            <div class="p-5 border-b border-[#E8EDF5] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[16px] font-bold text-[#181B29]">Tabel Live Normalisasi StandardScaler (z-score)</h2>
+                <p class="text-[12px] text-[#64748B]">Membandingkan input mentah terakhir dengan nilai hasil normalisasi yang masuk ke jaringan saraf tiruan</p>
+              </div>
+              <span id="zscore-status-pill" class="status-pill status-pill-info">Menunggu Prediksi</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="mabar-table">
+                <thead>
+                  <tr>
+                    <th>Idx</th>
+                    <th>Nama Fitur (JSON Key)</th>
+                    <th>Nilai Mentah (<span class="normal-case">x</span>)</th>
+                    <th>Mean (<span class="normal-case">μ</span>)</th>
+                    <th>Scale (<span class="normal-case">σ</span>)</th>
+                    <th>Live <span class="normal-case">z-score</span></th>
+                  </tr>
+                </thead>
+                <tbody id="zscore-table-body">
+                  <!-- Populated dynamically from /api/model-info & latest /api/predict -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ====================================================================
+         MOBILE BOTTOM NAVIGATION BAR (< 1024px)
+         ==================================================================== -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="mobile-nav-btn active" data-tab="screening">
+        <span class="mobile-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </span>
+        <span>Skrining</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="history">
+        <span class="mobile-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+          </svg>
+        </span>
+        <span>Riwayat</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="phalen">
+        <span class="mobile-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 1.5" />
+          </svg>
+        </span>
+        <span>Tes Phalen</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab="architecture">
+        <span class="mobile-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <circle cx="5" cy="6" r="2.2" />
+            <circle cx="5" cy="18" r="2.2" />
+            <circle cx="12" cy="12" r="2.2" />
+            <circle cx="19" cy="6" r="2.2" />
+            <circle cx="19" cy="18" r="2.2" />
+          </svg>
+        </span>
+        <span>Model ANN</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ====================================================================
+       CUSTOM DISCLAIMER / INFO MODAL (No browser alert/confirm)
+       ==================================================================== -->
+  <div id="disclaimer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181B29]/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-[22px] max-w-lg w-full p-6 shadow-2xl border border-[#E8EDF5]">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="{{ url_for('static', filename='img/mabar-icon.svg') }}" alt="Logo MABAR" class="w-11 h-11 rounded-2xl shadow-[0_6px_16px_-4px_rgba(78,66,245,0.35)]" />
+          <div>
+            <h2 id="modal-title" class="text-[17px] font-bold text-[#181B29]">Tentang &amp; Penafian Medis MABAR</h2>
+            <p class="text-[12px] text-[#64748B]">Monitoring Awal Bahaya Aktivitas Repetitif</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-disclaimer" class="w-8 h-8 rounded-full hover:bg-[#F4F6FB] flex items-center justify-center text-[#64748B]" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-[13px] text-[#64748B] leading-relaxed">
+        <p>
+          <strong class="text-[#181B29]">MABAR</strong> adalah platform skrining dini risiko <em>Carpal Tunnel Syndrome</em> (CTS) berbasis <strong>Artificial Neural Network (ANN)</strong> yang dirancang khusus untuk edukasi preventif bagi gamer mobile &amp; PC di Indonesia.
+        </p>
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E8EDF5]">
+          <p class="text-[12px] font-bold text-[#181B29] mb-1.5">Filosofi Logo MABAR (Perisai Saraf &amp; Neural "M")</p>
+          <ul class="text-[12px] text-[#64748B] space-y-1 list-disc pl-4">
+            <li><strong class="text-[#181B29]">Perisai Squircle Electric Indigo:</strong> Proteksi dini preventif sebelum cedera terjadi.</li>
+            <li><strong class="text-[#181B29]">Inisial "M" &amp; Lengkung Karpal:</strong> Memadukan siluet kontroler gaming dengan lengkung terowongan karpal (<em>carpal tunnel</em>) pergelangan tangan.</li>
+            <li><strong class="text-[#181B29]">3 Cabang &amp; Node Warna (Mint, Amber, Coral):</strong> Jalur saraf medianus sekaligus 3 kelas output <em>Softmax</em> ANN (Risiko Rendah, Sedang, Tinggi).</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#FEF3C7]/60 border border-[#FBD865] text-[#92400E] font-medium">
+          MABAR bukan alat diagnosis medis pengganti dokter, fisioterapis, ataupun pemeriksaan klinis (EMG/USG). Segera periksa ke tenaga kesehatan bila gejala menetap atau memburuk.
+        </div>
+        <p>
+          <strong>Privasi Data:</strong> Aplikasi tidak mengumpulkan nama, email, maupun data identitas pribadi. Riwayat skrining hanya disimpan sementara di browser Anda (<code class="font-mono text-[12px] text-[#4E42F5]">localStorage</code>).
+        </p>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button type="button" id="btn-confirm-disclaimer" class="btn-cta-dark px-5 py-2.5 text-[13px]">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack Container -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main Modular Application Script -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
