@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app.py": {
-      "includeFiles": "{models/model_ann_weights.npz,models/scaler_params_cts.json,templates/**,static/**}"
+      "includeFiles": "{models/**,templates/**,static/**}"
     }
   }
 }
