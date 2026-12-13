@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+flyer/
+dataset/
+*.md
+model_ann_cts_gamer.keras
+model_ann_cts_gamer.tflite
+scaler_cts.pkl
+scaler_params_cts.json
+models/model_ann_cts_gamer.keras
+models/model_ann_cts_gamer.tflite
+models/scaler_cts.pkl

@@ -252,6 +252,10 @@ MABAR/
 
 3. **Instal seluruh dependensi:**
    ```bash
+   # Mode lokal penuh (TensorFlow/Keras + Scikit-Learn):
+   pip install -r requirements-local.txt
+
+   # Atau mode ringan (identik dengan runtime Vercel):
    pip install -r requirements.txt
    ```
 
@@ -263,6 +267,11 @@ MABAR/
 5. **Akses aplikasi di browser:**
    * Dashboard Utama MABAR: **`http://127.0.0.1:5000`**
    * Pratinjau Brand & Filosofi Logo: **`http://127.0.0.1:5000/static/img/brand-preview.html`**
+
+### Deploy Fullstack ke Vercel (Frontend + Backend Flask)
+Repository ini sudah dilengkapi [`vercel.json`](vercel.json), [`api/index.py`](api/index.py), dan [`models/model_ann_weights.npz`](models/model_ann_weights.npz) (ekspor 307 parameter asli `.keras` dengan selisih `< 1e-6`) sehingga langsung siap di-deploy ke **Vercel**:
+1. Buka **[vercel.com](https://vercel.com/)** → **Add New Project** → pilih repository `azkafariqiuinmalang/MABAR`.
+2. Klik **Deploy** (tanpa perlu konfigurasi tambahan — Vercel otomatis membaca `vercel.json` dan `requirements.txt`).
 
 ---
 

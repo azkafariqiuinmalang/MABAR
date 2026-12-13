@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poster Ilmiah A3 — MABAR (Monitoring Awal Bahaya Aktivitas Repetitif)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F4F6FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-hairline: #E4EAF4;
+
+      --brand-primary: #4E42F5;
+      --brand-deep: #382CD4;
+      --brand-soft: #ECEBFF;
+      --cta-dark: #2B2E3B;
+      --ink: #181B29;
+      --muted: #556178;
+      --muted-light: #8A96AB;
+
+      --cap-info: #7E9AF7;
+      --pill-info-bg: #EEF2FF;
+      --pill-info-text: #3B5BDB;
+
+      --cap-low: #5CE08E;
+      --pill-low-bg: #DCFCE7;
+      --pill-low-text: #15803D;
+
+      --cap-med: #FBD865;
+      --pill-med-bg: #FEF3C7;
+      --pill-med-text: #B45309;
+
+      --cap-high: #F49062;
+      --pill-high-bg: #FEE2E2;
+      --pill-high-text: #B91C1C;
+    }
+
+    @page {
+      size: 297mm 420mm;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: #D8E0F0;
+    }
+
+    .preview-stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0 34px;
+      gap: 12px;
+    }
+
+    .print-toolbar {
+      width: 297mm;
+      max-width: 96vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #181B29;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      box-shadow: 0 10px 26px rgba(24, 27, 41, 0.22);
+    }
+
+    .print-btn {
+      background: #4E42F5;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* EXACT A3 SCIENTIFIC POSTER: 297mm × 420mm */
+    .a3-poster {
+      width: 297mm;
+      height: 420mm;
+      background: var(--bg-canvas);
+      position: relative;
+      overflow: hidden;
+      padding: 7.5mm 9mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3.4mm;
+      box-shadow: 0 24px 60px rgba(24, 27, 41, 0.22);
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       TOP HEADER BANNER (Referensi 1 Style — Dark Charcoal -> Electric Indigo)
+       ===================================================================== */
+    .sci-header {
+      flex-shrink: 0;
+      background: linear-gradient(125deg, #181B29 0%, #24245C 42%, #4E42F5 88%, #6358FF 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 5.5mm 7mm;
+      display: grid;
+      grid-template-columns: 60mm 1fr;
+      gap: 6.5mm;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px -6px rgba(24, 27, 41, 0.28);
+    }
+
+    /* Subtle geometric hex-grid accent on right like Ref 1 */
+    .sci-header-pattern {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 78mm;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    .brand-col {
+      display: flex;
+      align-items: center;
+      gap: 4mm;
+      padding-right: 5mm;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-logo {
+      width: 19.5mm;
+      height: 19.5mm;
+      flex-shrink: 0;
+      border-radius: 5.5mm;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
+
+    .brand-text h2 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 7pt;
+      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 600;
+    }
+
+    .brand-dots {
+      display: flex;
+      gap: 4px;
+      margin-top: 2mm;
+    }
+
+    .brand-dots span {
+      height: 3.5px;
+      width: 12px;
+      border-radius: 99px;
+    }
+
+    .title-col {
+      position: relative;
+      z-index: 2;
+    }
+
+    .title-col h1 {
+      margin: 0;
+      font-size: 18pt;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .title-col .sub-headline {
+      margin: 1.5mm 0 0;
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: #DCE7FF;
+      line-height: 1.28;
+    }
+
+    .title-col .meta-abstract {
+      margin: 1.2mm 0 0;
+      font-size: 7.5pt;
+      line-height: 1.36;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    /* =====================================================================
+       SCIENTIFIC SECTION CARDS (Ref 1 crisp white cards on soft canvas)
+       ===================================================================== */
+    .panel {
+      background: var(--bg-surface);
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      padding: 3.6mm 4.6mm;
+      box-shadow: 0 4px 16px -4px rgba(24, 27, 41, 0.045);
+      position: relative;
+    }
+
+    .panel-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 1.8mm;
+      margin-bottom: 2.5mm;
+      border-bottom: 2px solid var(--brand-soft);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 11.6pt;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sec-tag {
+      font-size: 7.4pt;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tag-indigo { background: var(--brand-soft); color: var(--brand-primary); }
+    .tag-low { background: var(--pill-low-bg); color: var(--pill-low-text); }
+    .tag-med { background: var(--pill-med-bg); color: var(--pill-med-text); }
+    .tag-high { background: var(--pill-high-bg); color: var(--pill-high-text); }
+    .tag-dark { background: #2B2E3B; color: #FFFFFF; }
+
+    /* =====================================================================
+       BAND 1: LATAR BELAKANG & MASALAH (Left) | TUJUAN & DESIGN PROGRAM (Right)
+       ===================================================================== */
+    .band-1 {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 3.5mm;
+      flex-shrink: 0;
+    }
+
+    .prose {
+      margin: 0 0 2.2mm;
+      font-size: 7.8pt;
+      line-height: 1.4;
+      color: var(--muted);
+      text-align: justify;
+    }
+
+    /* Ref 1 Style Evidence + Big Stat Row */
+    .evidence-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.6mm;
+      margin-bottom: 2.2mm;
+    }
+
+    .evidence-facts {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6mm;
+    }
+
+    .fact-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-left: 3.5px solid var(--brand-primary);
+      border-radius: 9px;
+      padding: 1.7mm 2.5mm;
+    }
+
+    .fact-pill strong {
+      display: block;
+      font-size: 9pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .fact-pill span {
+      display: block;
+      font-size: 7.2pt;
+      line-height: 1.3;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Big Stat Callout Card (Ref 1's iconic 80% callout box adapted to MABAR Indigo) */
+    .big-stat-card {
+      background: linear-gradient(145deg, #4E42F5 0%, #372BD1 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 3.5mm 3.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 18px -4px rgba(78, 66, 245, 0.3);
+    }
+
+    .big-stat-num {
+      font-size: 29pt;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+
+    .big-stat-sub {
+      font-size: 7.7pt;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 600;
+      margin-top: 1.8mm;
+    }
+
+    .big-stat-src {
+      font-size: 6.6pt;
+      color: #DCE7FF;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 1.5mm;
+      margin-top: 2mm;
+      font-weight: 600;
+    }
+
+    .problem-bullets {
+      margin: 0;
+      padding-left: 14px;
+      font-size: 7.9pt;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    .problem-bullets li { margin-bottom: 1.2mm; }
+    .problem-bullets strong { color: var(--ink); }
+
+    /* Ref 1 Style 3-Step Chevron Ribbon */
+    .chevron-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.2mm;
+      margin-bottom: 3mm;
+    }
+
+    .chev-step {
+      position: relative;
+      padding: 2.6mm 3mm 2.6mm 4mm;
+      color: #FFFFFF;
+      border-radius: 8px;
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
+    }
+
+    .chev-step:first-child {
+      padding-left: 3.2mm;
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+    }
+
+    .chev-1 { background: #2B2E3B; }
+    .chev-2 { background: #4E42F5; }
+    .chev-3 { background: #5B78E8; }
+
+    .chev-title {
+      font-size: 8.2pt;
+      font-weight: 800;
+      display: block;
+      line-height: 1.15;
+    }
+
+    .chev-desc {
+      font-size: 6.7pt;
+      color: rgba(255, 255, 255, 0.88);
+      display: block;
+      line-height: 1.25;
+      margin-top: 1.5px;
+    }
+
+    .design-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5mm;
+    }
+
+    .sub-head {
+      margin: 0 0 1.4mm;
+      font-size: 8.6pt;
+      font-weight: 800;
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-list {
+      margin: 0 0 2.4mm;
+      padding-left: 13px;
+      font-size: 7.7pt;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .mini-list li { margin-bottom: 1.1mm; }
+    .mini-list strong { color: var(--ink); }
+
+    .feat-mini-bar {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 2mm 2.6mm;
+      font-size: 7pt;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    .feat-mini-bar strong { color: var(--ink); }
+
+    /* =====================================================================
+       BAND 2: RESULTS — REAL DESKTOP & MOBILE SHOWCASE + CHARTS (Ref 1 Center)
+       ===================================================================== */
+    .band-2 {
+      display: grid;
+      grid-template-columns: 1.14fr 0.86fr;
+      gap: 4.5mm;
+      align-items: stretch;
+    }
+
+    .devices-stage {
+      background: linear-gradient(145deg, #EEF2FF 0%, #F8FAFC 100%);
+      border: 1px solid #DCE4F5;
+      border-radius: 12px;
+      padding: 2.8mm 3mm 2.6mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: 1fr 34mm;
+      gap: 2.8mm;
+      align-items: end;
+    }
+
+    /* Crisp Laptop / Browser Window Frame */
+    .desktop-frame {
+      background: #181B29;
+      border-radius: 10px;
+      padding: 2mm 2mm 2mm;
+      box-shadow: 0 10px 22px -6px rgba(24, 27, 41, 0.28);
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5mm 1.5mm;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 3.5px;
+    }
+
+    .browser-dots span {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+    }
+
+    .browser-url {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 5.8pt;
+      padding: 1px 8px;
+      border-radius: 99px;
+    }
+
+    .desktop-screen {
+      border-radius: 6px;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .desktop-screen img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Crisp Smartphone Frame */
+    .mobile-frame {
+      background: #181B29;
+      border-radius: 13px;
+      padding: 2mm 1.7mm 2.2mm;
+      box-shadow: 0 12px 24px -6px rgba(24, 27, 41, 0.34);
+      position: relative;
+    }
+
+    .mobile-notch {
+      width: 11mm;
+      height: 2mm;
+      background: #2B2E3B;
+      border-radius: 99px;
+      margin: 0 auto 1.4mm;
+    }
+
+    .mobile-screen {
+      border-radius: 8px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .mobile-screen img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .device-caption {
+      background: #4E42F5;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 2mm 3.2mm;
+      font-size: 7.3pt;
+      line-height: 1.32;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Right side of Results: Grouped Bar Chart + 3 Donut Rings (Exact Ref 1!) */
+    .charts-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3mm;
+    }
+
+    .chart-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 3mm 3.5mm 2.2mm;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5mm;
+    }
+
+    .chart-head h3 {
+      margin: 0;
+      font-size: 8.8pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 8px;
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+    }
+
+    .leg-sq {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .donuts-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.6mm;
+    }
+
+    .donut-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 2.5mm 2mm;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .donut-card h4 {
+      margin: 1.4mm 0 0;
+      font-size: 7.8pt;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .donut-card p {
+      margin: 1px 0 0;
+      font-size: 6.7pt;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    /* =====================================================================
+       BAND 3: KESIMPULAN + TABLE (Left) | ANALISA + REFERENSI + QR (Right)
+       ===================================================================== */
+    .band-3 {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 3.5mm;
+      flex-shrink: 0;
+    }
+
+    /* Ref 1 Style Structured Table */
+    .sci-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.3pt;
+      margin-bottom: 2.4mm;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .sci-table th {
+      background: #2B2E3B;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 1.7mm 2.4mm;
+      font-size: 6.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .sci-table td {
+      padding: 1.5mm 2.4mm;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .sci-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .sci-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-accent {
+      background: #EEF2FF !important;
+      color: #3B5BDB !important;
+      font-weight: 800 !important;
+    }
+
+    .conclusion-bullets {
+      margin: 0 0 2.8mm;
+      padding-left: 14px;
+      font-size: 7.8pt;
+      line-height: 1.44;
+      color: var(--muted);
+    }
+
+    .conclusion-bullets li { margin-bottom: 1.3mm; }
+    .conclusion-bullets strong { color: var(--ink); }
+
+    .disclaimer-strip {
+      background: #FEF3C7;
+      border: 1px solid #FBD865;
+      border-radius: 10px;
+      padding: 2.2mm 3mm;
+      font-size: 7.2pt;
+      line-height: 1.38;
+      color: #92400E;
+    }
+
+    /* Analisa 2x2 Grid (Ref 1 Discussion layout!) */
+    .analisa-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.2mm;
+      margin-bottom: 2.5mm;
+    }
+
+    .analisa-cell {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--brand-primary);
+      border-radius: 10px;
+      padding: 2mm 2.6mm;
+    }
+
+    .analisa-cell h4 {
+      margin: 0 0 1.2mm;
+      font-size: 7.9pt;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .analisa-cell p {
+      margin: 0;
+      font-size: 7.3pt;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    /* Ref + QR Bottom Split (Exact Ref 1 bottom-right!) */
+    .ref-qr-row {
+      display: grid;
+      grid-template-columns: 1fr 31mm;
+      gap: 3.2mm;
+      align-items: stretch;
+      padding-top: 2.5mm;
+      border-top: 1.5px solid var(--border-hairline);
+    }
+
+    .ref-list {
+      margin: 1.4mm 0 0;
+      padding-left: 12px;
+      font-size: 6.7pt;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    .ref-list li { margin-bottom: 1.2mm; }
+    .ref-list em { color: var(--ink); }
+
+    .qr-box {
+      background: #181B29;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 2.2mm;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .qr-box h4 {
+      margin: 0;
+      font-size: 7.6pt;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      border-radius: 7px;
+      padding: 1.2mm;
+      width: 22mm;
+      height: 22mm;
+      margin: 1.4mm 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-box span {
+      font-size: 5.8pt;
+      color: #CBD5E1;
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+    /* Clean export & Print modes */
+    body.clean-export, body.clean-export html {
+      background: #F4F6FB;
+      margin: 0;
+      padding: 0;
+    }
+    body.clean-export .preview-stage {
+      padding: 0;
+      min-height: 0;
+      gap: 0;
+      display: block;
+    }
+    body.clean-export .print-toolbar { display: none !important; }
+    body.clean-export .a3-poster { box-shadow: none; margin: 0; }
+
+    @media print {
+      html, body { background: #FFFFFF; width: 297mm; height: 420mm; }
+      .preview-stage { padding: 0; min-height: 0; }
+      .print-toolbar { display: none !important; }
+      .a3-poster { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-stage">
+    <div class="print-toolbar">
+      <div><strong>Poster Ilmiah A3 MABAR</strong> · Ukuran Presisi <code>29,7 × 42 cm</code> · Dilengkapi Bukti Nyata, Screenshot Desktop &amp; Mobile, serta QR GitHub</div>
+      <button type="button" class="print-btn" onclick="window.print()">Cetak / Simpan PDF A3</button>
+    </div>
+
+    <!-- ==================================================================
+         EXACT A3 SCIENTIFIC POSTER (297mm × 420mm)
+         ================================================================== -->
+    <article class="a3-poster">
+
+      <!-- ================================================================
+           1. JUDUL (TOP FULL-WIDTH SCIENTIFIC HEADER)
+           ================================================================ -->
+      <header class="sci-header">
+        <!-- Decorative geometric pattern on right -->
+        <svg class="sci-header-pattern" viewBox="0 0 260 160" fill="none" preserveAspectRatio="xMaxYMid slice">
+          <g stroke="#FFFFFF" stroke-width="1.3">
+            <polygon points="150,10 180,27 180,61 150,78 120,61 120,27"/>
+            <polygon points="210,10 240,27 240,61 210,78 180,61 180,27"/>
+            <polygon points="180,61 210,78 210,112 180,129 150,112 150,78"/>
+            <polygon points="240,61 270,78 270,112 240,129 210,112 210,78"/>
+            <polygon points="120,61 150,78 150,112 120,129 90,112 90,78"/>
+          </g>
+        </svg>
+
+        <div class="brand-col">
+          <div class="brand-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%" fill="none">
+              <defs>
+                <linearGradient id="hBg" x1="10" y1="8" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5E52FF"/>
+                  <stop offset="52%" stop-color="#4E42F5"/>
+                  <stop offset="100%" stop-color="#382CD4"/>
+                </linearGradient>
+              </defs>
+              <rect width="128" height="128" rx="30" fill="url(#hBg)"/>
+              <path d="M24 94C24 62 41 39 64 39C87 39 104 62 104 94" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="5" stroke-linecap="round"/>
+              <path d="M64 59C64 70 53 76 44 87M64 59V89M64 59C64 70 75 76 84 87" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M24 93V41.5C24 34.8 31.8 31.2 36.8 35.7L64 59.5L91.2 35.7C96.2 31.2 104 34.8 104 41.5V93" stroke="#FFFFFF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="44" cy="88" r="6.4" fill="#5CE08E" stroke="#4236E0" stroke-width="2.2"/>
+              <circle cx="64" cy="91" r="6.8" fill="#FBD865" stroke="#4236E0" stroke-width="2.2"/>
+              <circle cx="84" cy="88" r="6.4" fill="#F49062" stroke="#4236E0" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h2>MABAR</h2>
+            <p>Monitoring Awal Bahaya Aktivitas Repetitif · v1.0</p>
+            <div class="brand-dots">
+              <span style="background:#5CE08E"></span>
+              <span style="background:#FBD865"></span>
+              <span style="background:#F49062"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-col">
+          <h1>MABAR: Skrining Dini Risiko Carpal Tunnel Syndrome (CTS) Berbasis Artificial Neural Network untuk Gamer Indonesia</h1>
+          <p class="sub-headline">Implementasi Web Health-Tech Python Flask + TensorFlow/Keras dengan 8 Parameter Kebiasaan Bermain &amp; Uji Fisik Mandiri</p>
+          <p class="meta-abstract">
+            Studi kasus implementasi Kecerdasan Buatan untuk mendeteksi dini estimasi tingkat risiko CTS (Rendah, Sedang, Tinggi) dalam &lt; 60 detik melalui normalisasi <em>StandardScaler</em>, inferensi <em>Softmax</em> nyata, Timer Tes Phalen 60 detik, dan visualisasi <em>Soft-UI Bento Dashboard</em> responsif.
+          </p>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           BAND 1: 2. MASALAH (BUKTI NYATA) | 3. TUJUAN & 4. DESIGN PROGRAM
+           ================================================================ -->
+      <section class="band-1">
+        <!-- LEFT: LATAR BELAKANG & MASALAH DENGAN BUKTI EMPIRIS -->
+        <div class="panel">
+          <div class="panel-title-bar">
+            <h2 class="panel-title">Latar Belakang &amp; Masalah</h2>
+            <span class="sec-tag tag-high">Bukti Empiris Nyata</span>
+          </div>
+
+          <p class="prose">
+            Indonesia merupakan pasar gim terbesar di Asia Tenggara dengan <strong>174,1 juta pemain game</strong> yang didominasi <em>mobile gamer</em> (Kemenparekraf RI / Perpres No. 19/2024; Niko Partners, 2024). Aktivitas menggenggam ponsel, <em>mouse</em>, dan <em>keyboard</em> secara repetitif berjam-jam meningkatkan tekanan mekanis pada <strong>saraf medianus</strong> di terowongan karpal, memicu <strong>Carpal Tunnel Syndrome (CTS)</strong>.
+          </p>
+
+          <!-- Ref 1 Style Evidence Facts + Big Stat Callout -->
+          <div class="evidence-row">
+            <div class="evidence-facts">
+              <div class="fact-pill" style="border-left-color:#F49062;">
+                <strong class="tabular">36% Nyeri Pergelangan &amp; 32% Tangan</strong>
+                <span>Prevalensi keluhan gamer kompetitif dengan latihan 3–10 jam/hari (DiFrancisco-Donoghue et al., <em>BMJ</em>, 2019).</span>
+              </div>
+              <div class="fact-pill" style="border-left-color:#4E42F5;">
+                <strong>Pembesaran Saraf Medianus (USG)</strong>
+                <span>Pengguna <em>smartphone</em> intensif mengalami pembesaran penampang saraf medianus &amp; penurunan kekuatan genggaman (İnal et al., <em>Muscle &amp; Nerve</em>, 2015).</span>
+              </div>
+              <div class="fact-pill" style="border-left-color:#7E9AF7;">
+                <strong class="tabular">174,1 Juta Pemain Gim Indonesia</strong>
+                <span>Populasi rentan aktivitas repetitif terbesar di Asia Tenggara (Kemenparekraf RI, 2024).</span>
+              </div>
+            </div>
+
+            <div class="big-stat-card">
+              <div>
+                <div class="big-stat-num tabular">98%</div>
+                <div class="big-stat-sub">
+                  Gamer dengan keluhan nyeri &amp; gejala <em>overuse</em> <strong>tidak memeriksakan diri ke dokter</strong> — hanya <strong>2%</strong> yang mencari penanganan medis.
+                </div>
+              </div>
+              <div class="big-stat-src">
+                Sumber: DiFrancisco-Donoghue et al. (2019), <em>BMJ Open Sport &amp; Exercise Medicine</em>, 5(1): e000467.
+              </div>
+            </div>
+          </div>
+
+          <ul class="problem-bullets">
+            <li><strong>Deteksi Terlambat:</strong> Gejala seperti kesemutan jari, nyeri malam hari, dan genggaman melemah sering diabaikan hingga mengganggu performa.</li>
+            <li><strong>Kesenjangan Akses:</strong> Pemeriksaan EMG/USG berbiaya tinggi dan belum ada alat skrining dini berbasis AI yang cepat serta ramah gamer Indonesia.</li>
+          </ul>
+        </div>
+
+        <!-- RIGHT: TUJUAN & DESIGN PROGRAM (SISTEM + APLIKASI) -->
+        <div class="panel">
+          <div class="panel-title-bar">
+            <h2 class="panel-title">Tujuan &amp; Design Program</h2>
+            <span class="sec-tag tag-indigo">Sistem ML + UI/UX</span>
+          </div>
+
+          <!-- Ref 1 Style 3-Step Chevron Flow -->
+          <div class="chevron-ribbon">
+            <div class="chev-step chev-1">
+              <span class="chev-title">1. Input 8 Fitur</span>
+              <span class="chev-desc">Form 2 grup, Timer Phalen 60 dtk &amp; validasi ketat</span>
+            </div>
+            <div class="chev-step chev-2">
+              <span class="chev-title">2. Scaler &amp; ANN</span>
+              <span class="chev-desc">StandardScaler + Dense 16 → Drop 20% → 8 → 3</span>
+            </div>
+            <div class="chev-step chev-3">
+              <span class="chev-title">3. Softmax &amp; UI</span>
+              <span class="chev-desc">3 kelas risiko, grafik 8 faktor, saran &amp; CSV</span>
+            </div>
+          </div>
+
+          <div class="design-2col">
+            <!-- Sub-col 1: Tujuan & Desain Sistem -->
+            <div>
+              <h3 class="sub-head">Tujuan Pengembangan</h3>
+              <ul class="mini-list">
+                <li>Menyediakan skrining dini risiko CTS mandiri <strong>&lt; 60 detik</strong> yang mudah dipahami gamer.</li>
+                <li>Menjalankan inferensi <strong>ANN nyata</strong> di Python Flask (<span class="mono">model_ann_cts_gamer.keras</span> &amp; <span class="mono">scaler_cts.pkl</span>) tanpa aturan <em>if-else</em> palsu.</li>
+                <li>Menghadirkan transparansi akademik: 3 <em>preset demo</em>, grafik probabilitas, &amp; tabel <em>live z-score</em>.</li>
+              </ul>
+
+              <h3 class="sub-head">Desain Sistem (Arsitektur ML)</h3>
+              <div class="feat-mini-bar">
+                <strong>Backend Singleton Flask:</strong> <span class="mono">POST /api/predict</span>, <span class="mono">GET /api/model-info</span>, <span class="mono">POST /api/export-csv</span>.<br />
+                <strong>Arsitektur (307 param):</strong> Input 8 → <span class="mono">StandardScaler</span> → Dense(16, ReLU) → Dropout(0.2) → Dense(8, ReLU) → Dense(3, Softmax).<br />
+                <strong>Urutan 8 Fitur Mutlak:</strong> Durasi main, tekuk pergelangan, jeda istirahat (<em>protektif</em>), nyeri NPRS, kesemutan, gejala malam, kekuatan genggaman, &amp; Tes Phalen.
+              </div>
+            </div>
+
+            <!-- Sub-col 2: Desain Aplikasi (UI/UX) -->
+            <div>
+              <h3 class="sub-head">Desain Aplikasi (UI/UX Bento)</h3>
+              <ul class="mini-list">
+                <li><strong>Gaya Soft-UI Bento Dashboard:</strong> Kanvas terang <span class="mono">#F4F6FB</span>, kartu putih membulat, kartu Hero Indigo <span class="mono">#4E42F5</span>, dan CTA gelap <span class="mono">#2B2E3B</span>.</li>
+                <li><strong>4 Halaman Terintegrasi:</strong>
+                  (1) <em>Skrining Dini CTS</em>;
+                  (2) <em>Riwayat Sesi &amp; Export CSV</em> (<span class="mono">localStorage</span>);
+                  (3) <em>Timer Tes Phalen 60 Detik &amp; 4 Peregangan</em>;
+                  (4) <em>Transparansi Arsitektur ANN &amp; Live z-score</em>.
+                </li>
+                <li><strong>Responsif Multi-Perangkat:</strong> <em>Slim icon rail</em> (72px) di desktop otomatis beralih menjadi <em>bottom navigation bar</em> di layar ponsel.</li>
+                <li><strong>Validasi Ganda &amp; Privasi:</strong> Batas <em>slider</em> UI + validasi backend (<span class="mono">HTTP 400</span>) tanpa menyimpan identitas pribadi (tanpa login/NIK).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           BAND 2: 5. HASIL (REAL DESKTOP & MOBILE APP + BAR CHART + 3 DONUTS)
+           ================================================================ -->
+      <section class="panel">
+        <div class="panel-title-bar">
+          <h2 class="panel-title">Hasil Implementasi Aplikasi &amp; Evaluasi Model ANN</h2>
+          <span class="sec-tag tag-low">Tampilan Asli Desktop &amp; Mobile · Softmax 100%</span>
+        </div>
+
+        <div class="band-2">
+          <!-- LEFT: REAL DESKTOP & MOBILE SCREENSHOTS -->
+          <div class="devices-stage">
+            <div class="devices-grid">
+              <!-- Real Desktop Screenshot -->
+              <div class="desktop-frame">
+                <div class="browser-bar">
+                  <div class="browser-dots">
+                    <span style="background:#F49062"></span>
+                    <span style="background:#FBD865"></span>
+                    <span style="background:#5CE08E"></span>
+                  </div>
+                  <div class="browser-url mono">http://127.0.0.1:5000 — Desktop View (1366×860)</div>
+                  <div style="width:18px"></div>
+                </div>
+                <div class="desktop-screen">
+                  <img src="./assets/desktop-preview.png" alt="Tampilan Desktop Aplikasi Web MABAR" />
+                </div>
+              </div>
+
+              <!-- Real Mobile Screenshot -->
+              <div class="mobile-frame">
+                <div class="mobile-notch"></div>
+                <div class="mobile-screen">
+                  <img src="./assets/mobile-preview.png" alt="Tampilan Mobile Aplikasi Web MABAR" />
+                </div>
+              </div>
+            </div>
+
+            <div class="device-caption">
+              <span><strong>Tampilan Nyata Website MABAR:</strong> Kiri — <em>Desktop Soft-UI Bento</em> (Preset Pro/Hardcore: Risiko Tinggi 93,77%, Slim Icon Rail &amp; Donut Softmax); Kanan — <em>Mobile Responsive</em> (390×812, Bottom Navigation Bar, 0 overflow).</span>
+            </div>
+          </div>
+
+          <!-- RIGHT: GROUPED BAR CHART + 3 DONUT RINGS (Exact Ref 1 Results Visuals!) -->
+          <div class="charts-col">
+            <!-- Grouped Bar Chart: Softmax Probabilities across 3 Presets -->
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>Distribusi Probabilitas Softmax pada 3 Preset Demo (%)</h3>
+                <div class="chart-legend">
+                  <span><i class="leg-sq" style="background:#5CE08E"></i>Rendah</span>
+                  <span><i class="leg-sq" style="background:#FBD865"></i>Sedang</span>
+                  <span><i class="leg-sq" style="background:#F49062"></i>Tinggi</span>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 430 148" width="100%" height="auto" style="display:block;">
+                <!-- Horizontal Gridlines (0%, 25%, 50%, 75%, 100%) -->
+                <g stroke="#E4EAF4" stroke-width="1">
+                  <line x1="34" y1="12" x2="420" y2="12"/>
+                  <line x1="34" y1="38.5" x2="420" y2="38.5"/>
+                  <line x1="34" y1="65" x2="420" y2="65"/>
+                  <line x1="34" y1="91.5" x2="420" y2="91.5"/>
+                  <line x1="34" y1="118" x2="420" y2="118" stroke="#CBD5E1"/>
+                </g>
+
+                <!-- Y Axis Labels -->
+                <g fill="#64748B" font-size="8.5" font-weight="600" text-anchor="end">
+                  <text x="28" y="15">100</text>
+                  <text x="28" y="41.5">75</text>
+                  <text x="28" y="68">50</text>
+                  <text x="28" y="94.5">25</text>
+                  <text x="28" y="121">0</text>
+                </g>
+
+                <!-- Scale: 100% = 106px (y from 118 down to 12) -->
+                <!-- Group 1: Gamer Santai (98.78%, 1.22%, 0.00%) -->
+                <rect x="64" y="13.3" width="24" height="104.7" rx="4" fill="#5CE08E"/>
+                <text x="76" y="10" fill="#15803D" font-size="8" font-weight="800" text-anchor="middle">98,8%</text>
+                <rect x="92" y="116.7" width="24" height="1.3" rx="1" fill="#FBD865"/>
+                <rect x="120" y="117.5" width="24" height="0.5" fill="#F49062"/>
+                <text x="104" y="134" fill="#181B29" font-size="9" font-weight="700" text-anchor="middle">Gamer Santai</text>
+                <text x="104" y="144" fill="#64748B" font-size="7.5" font-weight="600" text-anchor="middle">2,0j · Phalen 0</text>
+
+                <!-- Group 2: Gamer Rutin (34.98%, 61.34%, 3.68%) -->
+                <rect x="190" y="80.9" width="24" height="37.1" rx="4" fill="#5CE08E"/>
+                <text x="202" y="77.5" fill="#15803D" font-size="7.5" font-weight="700" text-anchor="middle">35,0%</text>
+                <rect x="218" y="53.0" width="24" height="65.0" rx="4" fill="#FBD865"/>
+                <text x="230" y="49.5" fill="#B45309" font-size="8" font-weight="800" text-anchor="middle">61,3%</text>
+                <rect x="246" y="114.1" width="24" height="3.9" rx="2" fill="#F49062"/>
+                <text x="258" y="111" fill="#B91C1C" font-size="7" font-weight="700" text-anchor="middle">3,7%</text>
+                <text x="230" y="134" fill="#181B29" font-size="9" font-weight="700" text-anchor="middle">Gamer Rutin</text>
+                <text x="230" y="144" fill="#64748B" font-size="7.5" font-weight="600" text-anchor="middle">4,8j · Phalen 0</text>
+
+                <!-- Group 3: Pro / Hardcore (0.00%, 6.23%, 93.77%) -->
+                <rect x="316" y="117.5" width="24" height="0.5" fill="#5CE08E"/>
+                <rect x="344" y="111.4" width="24" height="6.6" rx="2" fill="#FBD865"/>
+                <text x="356" y="108" fill="#B45309" font-size="7.5" font-weight="700" text-anchor="middle">6,2%</text>
+                <rect x="372" y="18.6" width="24" height="99.4" rx="4" fill="#F49062"/>
+                <text x="384" y="15" fill="#B91C1C" font-size="8" font-weight="800" text-anchor="middle">93,8%</text>
+                <text x="356" y="134" fill="#181B29" font-size="9" font-weight="700" text-anchor="middle">Pro / Hardcore</text>
+                <text x="356" y="144" fill="#64748B" font-size="7.5" font-weight="600" text-anchor="middle">8,5j · Phalen 1</text>
+              </svg>
+            </div>
+
+            <!-- 3 Donut Ring Indicators (Exact Ref 1 Triple-Ring Motif!) -->
+            <div class="donuts-3">
+              <!-- Ring 1: 98.8% (r=26 -> C=163.36, 98.78% = 161.37) -->
+              <div class="donut-card">
+                <svg width="64" height="64" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#E8EDF5" stroke-width="8"/>
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#5CE08E" stroke-width="8" stroke-linecap="round" stroke-dasharray="161.4 163.4" transform="rotate(-90 34 34)"/>
+                  <text x="34" y="37.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#181B29">98,8%</text>
+                </svg>
+                <h4>Risiko Rendah</h4>
+                <p>Preset Gamer Santai<br />Latensi 128 ms</p>
+              </div>
+
+              <!-- Ring 2: 61.3% (61.34% of 163.36 = 100.2) -->
+              <div class="donut-card">
+                <svg width="64" height="64" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#E8EDF5" stroke-width="8"/>
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#FBD865" stroke-width="8" stroke-linecap="round" stroke-dasharray="100.2 163.4" transform="rotate(-90 34 34)"/>
+                  <text x="34" y="37.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#181B29">61,3%</text>
+                </svg>
+                <h4>Risiko Sedang</h4>
+                <p>Preset Gamer Rutin<br />Latensi 76 ms</p>
+              </div>
+
+              <!-- Ring 3: 93.8% (93.77% of 163.36 = 153.2) -->
+              <div class="donut-card">
+                <svg width="64" height="64" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#E8EDF5" stroke-width="8"/>
+                  <circle cx="34" cy="34" r="26" fill="none" stroke="#F49062" stroke-width="8" stroke-linecap="round" stroke-dasharray="153.2 163.4" transform="rotate(-90 34 34)"/>
+                  <text x="34" y="37.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#181B29">93,8%</text>
+                </svg>
+                <h4>Risiko Tinggi</h4>
+                <p>Preset Pro / Hardcore<br />Latensi 66 ms</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           BAND 3: 7. KESIMPULAN + TABEL (Left) | 6. ANALISA + REF + QR (Right)
+           ================================================================ -->
+      <section class="band-3">
+        <!-- LEFT: KESIMPULAN & TABEL EVALUASI (Exact Ref 1 Bottom-Left!) -->
+        <div class="panel">
+          <div class="panel-title-bar">
+            <h2 class="panel-title">Kesimpulan</h2>
+            <span class="sec-tag tag-dark">Ringkasan Metrik</span>
+          </div>
+
+          <table class="sci-table tabular">
+            <thead>
+              <tr>
+                <th>Aspek Evaluasi</th>
+                <th>Metrik Utama</th>
+                <th>Target / Kontrak</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dataset &amp; Model ANN</td>
+                <td class="td-accent">286 record</td>
+                <td>8 Fitur · 307 Param</td>
+                <td style="color:#15803D;">Valid</td>
+              </tr>
+              <tr>
+                <td>Akurasi &amp; Macro F1</td>
+                <td class="td-accent">77,59% / 77,28%</td>
+                <td>3 Kelas Seimbang</td>
+                <td style="color:#15803D;">Seimbang</td>
+              </tr>
+              <tr>
+                <td>Latensi &amp; Validasi API</td>
+                <td class="td-accent">65–128 ms</td>
+                <td>&lt; 1 dtk · HTTP 400</td>
+                <td style="color:#15803D;">Lulus 5/5</td>
+              </tr>
+              <tr>
+                <td>UI, Riwayat &amp; Ekspor</td>
+                <td class="td-accent">0 Console Error</td>
+                <td>Desktop, Mobile, CSV</td>
+                <td style="color:#15803D;">Lulus</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <ul class="conclusion-bullets">
+            <li><strong>Integrasi AI Nyata &amp; Cepat:</strong> MABAR berhasil mengintegrasikan model ANN terlatih (<span class="mono">.keras</span>) dan <span class="mono">StandardScaler</span> ke web Python Flask dengan waktu respons di bawah 150 ms dan total probabilitas Softmax konsisten 100%.</li>
+            <li><strong>Jembatan Edukasi Preventif Gamer:</strong> Kombinasi skrining 8 faktor, <em>Timer Tes Phalen 60 Detik</em>, rekomendasi ergonomi personal, serta desain responsif desktop &amp; mobile menjawab rendahnya kesadaran deteksi dini CTS di kalangan gamer Indonesia.</li>
+            <li><strong>Siap Demo Akademik:</strong> Transparansi layer jaringan, 3 <em>preset demo</em>, riwayat sesi lokal, dan ekspor CSV memudahkan evaluasi langsung maupun pengembangan riset lanjutan.</li>
+          </ul>
+
+          <div class="disclaimer-strip">
+            <strong>Penafian Medis Wajib:</strong> MABAR merupakan alat skrining dini dan edukasi ergonomi berbasis ANN, <strong>bukan alat diagnosis medis pasti</strong>. Konsultasikan ke dokter atau fisioterapis bila keluhan nyeri, kesemutan, atau kelemahan menetap.
+          </div>
+        </div>
+
+        <!-- RIGHT: ANALISA (2x2) + REFERENSI NYATA + REAL QR CODE (Exact Ref 1!) -->
+        <div class="panel">
+          <div class="panel-title-bar">
+            <h2 class="panel-title">Analisa Model &amp; Sistem</h2>
+            <span class="sec-tag tag-med">Diskusi &amp; Referensi</span>
+          </div>
+
+          <div class="analisa-2x2">
+            <div class="analisa-cell" style="border-top-color:#F49062;">
+              <h4>1. Sensitivitas Faktor Dominan</h4>
+              <p>Durasi ekstrem (8,5 jam/hari), pergelangan menekuk tajam (5), absennya jeda protektif (1), nyeri NPRS tinggi (7), dan Phalen Positif menghasilkan <em>z-score</em> tinggi yang tegas mendorong prediksi ke <strong>Risiko Tinggi (93,77%)</strong>.</p>
+            </div>
+
+            <div class="analisa-cell" style="border-top-color:#FBD865;">
+              <h4>2. Gradasi Probabilitas Non-Linear</h4>
+              <p>Pada <em>Gamer Rutin</em> (<strong>Sedang 61,34%</strong> vs <strong>Rendah 34,98%</strong>), Softmax memetakan zona transisi gejala secara kontinu—lebih informatif dibanding aturan <em>if-else</em> kaku.</p>
+            </div>
+
+            <div class="analisa-cell" style="border-top-color:#4E42F5;">
+              <h4>3. Generalisasi &amp; Stabilitas ANN</h4>
+              <p>Normalisasi <strong>StandardScaler</strong> + <strong>Dropout 20%</strong> pada jaringan ringkas (307 param) mencegah <em>overfitting</em> pada 286 record, terbukti dari Macro F1 (<strong>77,28%</strong>) yang sangat dekat dengan Akurasi (<strong>77,59%</strong>).</p>
+            </div>
+
+            <div class="analisa-cell" style="border-top-color:#5CE08E;">
+              <h4>4. Peran UX terhadap Kualitas Input</h4>
+              <p>Integrasi <strong>Timer Phalen 60 Detik</strong>, label deskriptif <em>slider</em>, serta grafik 8 faktor (dengan inversi fitur protektif jeda) mengurangi bias pengisian mandiri oleh pengguna awam.</p>
+            </div>
+          </div>
+
+          <!-- References + Real Scannable GitHub QR Code -->
+          <div class="ref-qr-row">
+            <div>
+              <h3 class="sub-head" style="margin-bottom:1mm;color:var(--ink);">Referensi Bukti Ilmiah</h3>
+              <ol class="ref-list">
+                <li>DiFrancisco-Donoghue, J., Balentine, J., Schmidt, G., &amp; Zwibel, H. (2019). Managing the health of the eSport athlete: an integrated health management model. <em>BMJ Open Sport &amp; Exercise Medicine</em>, 5(1), e000467.</li>
+                <li>İnal, E. E., Demirci, K., Çetintürk, A., Akgönül, M., &amp; Savaş, S. (2015). Effects of smartphone overuse on hand function, pinch strength, and the median nerve. <em>Muscle &amp; Nerve</em>, 52(2), 183–188.</li>
+                <li>Kemenparekraf RI / Perpres No. 19 Tahun 2024 &amp; Niko Partners (2024). <em>Percepatan Pengembangan Industri Gim Nasional &amp; Populasi Gamer Indonesia (174,1 Juta Pemain)</em>.</li>
+              </ol>
+            </div>
+
+            <div class="qr-box">
+              <h4>Scan Here</h4>
+              <div class="qr-frame">
+                <img src="./assets/qr-github.svg" alt="QR Code Repository GitHub MABAR" />
+              </div>
+              <span class="mono">github.com/azkafariqiuinmalang/MABAR</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </article>
+  </div>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('clean') === '1') {
+      document.body.classList.add('clean-export');
+    }
+  </script>
+</body>
+</html>

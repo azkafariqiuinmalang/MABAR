@@ -1453,6 +1453,12 @@
     updateRailHistoryBadge();
     renderHistoryView();
     fetchModelInfo();
+
+    // Optional deep-link preset (e.g., /?preset=hardcore) for live demos
+    const presetParam = new URLSearchParams(window.location.search).get("preset");
+    if (presetParam && DEMO_PRESETS[presetParam]) {
+      window.setTimeout(() => applyPreset(presetParam), 250);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

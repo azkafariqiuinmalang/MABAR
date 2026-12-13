@@ -1,8 +1,11 @@
 """ML inference service for MABAR (Monitoring Awal Bahaya Aktivitas Repetitif).
 
-Loads the pre-trained Keras ANN model and scikit-learn StandardScaler once
-(singleton pattern), validates all 8 input features strictly against
-DATA_CONTRACT.md, and performs real Softmax inference.
+Supports automatic dual-mode inference (singleton pattern):
+1. TensorFlow/Keras mode (local/container): loads models/model_ann_cts_gamer.keras
+   and models/scaler_cts.pkl directly.
+2. Lightweight NumPy mode (Vercel serverless): loads the exact exported trained
+   weights from models/model_ann_weights.npz and models/scaler_params_cts.json
+   with mathematically identical forward pass (8 -> 16 ReLU -> 8 ReLU -> 3 Softmax).
 """
 
 from __future__ import annotations
@@ -15,10 +18,7 @@ from typing import Any
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
-import joblib
 import numpy as np
-import pandas as pd
-import tensorflow as tf
 
 
 class ValidationError(ValueError):
@@ -201,43 +201,133 @@ DEMO_PRESETS: dict[str, dict[str, Any]] = {
 
 
 class CTSPredictor:
-    """Singleton-ready ANN predictor for CTS risk screening."""
+    """Singleton-ready dual-mode ANN predictor for CTS risk screening."""
 
-    def __init__(self, models_dir: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        models_dir: str | Path | None = None,
+        engine: str | None = None,
+    ) -> None:
         base_dir = Path(__file__).resolve().parent.parent
         self.models_dir = Path(models_dir) if models_dir else base_dir / "models"
         self.model_path = self.models_dir / "model_ann_cts_gamer.keras"
         self.scaler_path = self.models_dir / "scaler_cts.pkl"
         self.params_path = self.models_dir / "scaler_params_cts.json"
-
-        self._validate_artifact_files()
-
-        self.model = tf.keras.models.load_model(str(self.model_path))
-        self.scaler = joblib.load(str(self.scaler_path))
+        self.weights_path = self.models_dir / "model_ann_weights.npz"
 
         self.scaler_params: dict[str, Any] = {}
         if self.params_path.exists():
             with self.params_path.open("r", encoding="utf-8") as fh:
                 self.scaler_params = json.load(fh)
 
+        self.model: Any = None
+        self.scaler: Any = None
+        self._pd: Any = None
+        self._weights: dict[str, np.ndarray] = {}
+        self.means: np.ndarray
+        self.scales: np.ndarray
+        self.engine: str = "numpy"
+
+        requested = (engine or os.environ.get("MABAR_INFERENCE_ENGINE", "auto")).lower()
+        running_on_vercel = bool(os.environ.get("VERCEL"))
+
+        if requested == "keras":
+            self._init_keras_engine()
+        elif requested == "numpy" or running_on_vercel:
+            self._init_numpy_engine()
+        else:
+            # Auto mode: prefer TensorFlow/Keras locally when installed, fallback to NumPy NPZ
+            if not self._try_init_keras_engine():
+                self._init_numpy_engine()
+
         self._verify_feature_alignment()
-        self.layer_summary = self._extract_layer_summary()
 
-    def _validate_artifact_files(self) -> None:
-        missing: list[str] = []
-        if not self.model_path.exists():
-            missing.append(str(self.model_path))
-        if not self.scaler_path.exists():
-            missing.append(str(self.scaler_path))
+    def _try_init_keras_engine(self) -> bool:
+        try:
+            import joblib  # noqa: F401
+            import pandas  # noqa: F401
+            import tensorflow  # noqa: F401
+        except ImportError:
+            return False
 
-        if missing:
-            missing_list = "\n  - ".join(missing)
+        if not (self.model_path.exists() and self.scaler_path.exists()):
+            return False
+
+        self._init_keras_engine()
+        return True
+
+    def _init_keras_engine(self) -> None:
+        if not self.model_path.exists() or not self.scaler_path.exists():
             raise FileNotFoundError(
                 "Artefak model ANN MABAR tidak ditemukan:\n"
-                f"  - {missing_list}\n"
+                f"  - {self.model_path}\n"
+                f"  - {self.scaler_path}\n"
                 "Pastikan file hasil training 'model_ann_cts_gamer.keras' dan 'scaler_cts.pkl' "
                 f"berada di direktori '{self.models_dir}' sebelum menjalankan server Flask."
             )
+
+        import joblib
+        import pandas as pd
+        import tensorflow as tf
+
+        self._pd = pd
+        self.model = tf.keras.models.load_model(str(self.model_path))
+        self.scaler = joblib.load(str(self.scaler_path))
+        self.means = np.asarray(self.scaler.mean_, dtype=np.float64)
+        self.scales = np.asarray(self.scaler.scale_, dtype=np.float64)
+        self.engine = "tensorflow-keras"
+        self.total_params = int(self.model.count_params())
+        self.layer_summary = self._extract_keras_layer_summary()
+
+    def _init_numpy_engine(self) -> None:
+        if not self.weights_path.exists() or not self.params_path.exists():
+            raise FileNotFoundError(
+                "Artefak ringan inferensi NumPy tidak ditemukan:\n"
+                f"  - {self.weights_path}\n"
+                f"  - {self.params_path}\n"
+                "Pastikan 'model_ann_weights.npz' dan 'scaler_params_cts.json' ada di folder models/."
+            )
+
+        with np.load(str(self.weights_path)) as npz:
+            self._weights = {key: np.asarray(npz[key], dtype=np.float32) for key in npz.files}
+
+        self.means = np.asarray(self.scaler_params["mean"], dtype=np.float64)
+        self.scales = np.asarray(self.scaler_params["scale"], dtype=np.float64)
+        self.engine = "numpy-trained-weights"
+
+        p1 = int(self._weights["W1"].size + self._weights["b1"].size)
+        p2 = int(self._weights["W2"].size + self._weights["b2"].size)
+        p3 = int(self._weights["W3"].size + self._weights["b3"].size)
+        self.total_params = p1 + p2 + p3
+        self.layer_summary = [
+            {
+                "name": "dense",
+                "class_name": "Dense",
+                "params": p1,
+                "units": int(self._weights["b1"].shape[0]),
+                "activation": "relu",
+            },
+            {
+                "name": "dropout",
+                "class_name": "Dropout",
+                "params": 0,
+                "rate": 0.2,
+            },
+            {
+                "name": "dense_1",
+                "class_name": "Dense",
+                "params": p2,
+                "units": int(self._weights["b2"].shape[0]),
+                "activation": "relu",
+            },
+            {
+                "name": "dense_2",
+                "class_name": "Dense",
+                "params": p3,
+                "units": int(self._weights["b3"].shape[0]),
+                "activation": "softmax",
+            },
+        ]
 
     def _verify_feature_alignment(self) -> None:
         json_features = self.scaler_params.get("feature_names")
@@ -247,7 +337,7 @@ class CTSPredictor:
                 f"{json_features} != {FEATURE_NAMES}"
             )
 
-        if hasattr(self.scaler, "feature_names_in_"):
+        if self.scaler is not None and hasattr(self.scaler, "feature_names_in_"):
             scaler_features = list(self.scaler.feature_names_in_)
             if scaler_features != FEATURE_NAMES:
                 raise RuntimeError(
@@ -255,7 +345,7 @@ class CTSPredictor:
                     f"{scaler_features} != {FEATURE_NAMES}"
                 )
 
-    def _extract_layer_summary(self) -> list[dict[str, Any]]:
+    def _extract_keras_layer_summary(self) -> list[dict[str, Any]]:
         layers_info: list[dict[str, Any]] = []
         for layer in self.model.layers:
             cfg = layer.get_config()
@@ -291,7 +381,6 @@ class CTSPredictor:
 
             raw_val = payload[name]
 
-            # Reject booleans and strings strictly (bool is a subclass of int in Python)
             if isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)):
                 raise ValidationError(
                     f"Nilai '{name}' harus berupa angka valid (bukan teks atau boolean)."
@@ -323,13 +412,31 @@ class CTSPredictor:
 
     def _scale_inputs(self, validated: dict[str, float | int]) -> np.ndarray:
         ordered_values = [validated[name] for name in FEATURE_NAMES]
-        if hasattr(self.scaler, "feature_names_in_"):
-            frame = pd.DataFrame([ordered_values], columns=FEATURE_NAMES)
-            scaled = self.scaler.transform(frame)
-        else:
-            arr = np.array([ordered_values], dtype=np.float64)
-            scaled = self.scaler.transform(arr)
+        if self.engine == "tensorflow-keras" and self.scaler is not None:
+            if hasattr(self.scaler, "feature_names_in_") and self._pd is not None:
+                frame = self._pd.DataFrame([ordered_values], columns=FEATURE_NAMES)
+                scaled = self.scaler.transform(frame)
+            else:
+                arr = np.array([ordered_values], dtype=np.float64)
+                scaled = self.scaler.transform(arr)
+            return np.asarray(scaled, dtype=np.float32)
+
+        arr = np.array([ordered_values], dtype=np.float64)
+        scaled = (arr - self.means) / self.scales
         return np.asarray(scaled, dtype=np.float32)
+
+    def _forward_pass(self, x_scaled: np.ndarray) -> np.ndarray:
+        if self.engine == "tensorflow-keras" and self.model is not None:
+            return np.asarray(self.model.predict(x_scaled, verbose=0)[0], dtype=np.float64)
+
+        # Exact matrix forward pass matching Dense(16, relu) -> Dense(8, relu) -> Dense(3, softmax)
+        h1 = np.maximum(0.0, x_scaled @ self._weights["W1"] + self._weights["b1"])
+        h2 = np.maximum(0.0, h1 @ self._weights["W2"] + self._weights["b2"])
+        logits = h2 @ self._weights["W3"] + self._weights["b3"]
+        shifted = logits - np.max(logits, axis=1, keepdims=True)
+        exp_vals = np.exp(shifted)
+        probs = exp_vals / np.sum(exp_vals, axis=1, keepdims=True)
+        return np.asarray(probs[0], dtype=np.float64)
 
     @staticmethod
     def _format_probabilities(probs: np.ndarray) -> tuple[dict[str, float], int]:
@@ -345,17 +452,14 @@ class CTSPredictor:
         return probabilities, predicted_class
 
     def predict(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Run full StandardScaler normalization and Keras ANN prediction."""
+        """Run full StandardScaler normalization and ANN Softmax prediction."""
         validated = self.validate_payload(payload)
         x_scaled = self._scale_inputs(validated)
 
-        raw_probs = self.model.predict(x_scaled, verbose=0)[0]
+        raw_probs = self._forward_pass(x_scaled)
         probabilities, predicted_class = self._format_probabilities(raw_probs)
         predicted_label = CLASS_NAMES[predicted_class]
         confidence = probabilities[predicted_label]
-
-        means = self.scaler.mean_
-        scales = self.scaler.scale_
 
         scaled_features: list[dict[str, Any]] = []
         for idx, spec in enumerate(FEATURE_SPECS):
@@ -365,8 +469,8 @@ class CTSPredictor:
                     "name": name,
                     "label": spec["label"],
                     "raw": validated[name],
-                    "mean": round(float(means[idx]), 4),
-                    "scale": round(float(scales[idx]), 4),
+                    "mean": round(float(self.means[idx]), 4),
+                    "scale": round(float(self.scales[idx]), 4),
                     "z_score": round(float(x_scaled[0][idx]), 4),
                 }
             )
@@ -384,16 +488,13 @@ class CTSPredictor:
 
     def get_model_info(self) -> dict[str, Any]:
         """Return model architecture, feature specs, scaler parameters, and metrics."""
-        means = self.scaler.mean_
-        scales = self.scaler.scale_
-
         feature_details = []
         for idx, spec in enumerate(FEATURE_SPECS):
             feature_details.append(
                 {
                     **spec,
-                    "mean": round(float(means[idx]), 4),
-                    "scale": round(float(scales[idx]), 4),
+                    "mean": round(float(self.means[idx]), 4),
+                    "scale": round(float(self.scales[idx]), 4),
                 }
             )
 
@@ -401,8 +502,10 @@ class CTSPredictor:
             "status": "success",
             "model_name": "MABAR ANN CTS Risk Classifier",
             "version": "1.0",
+            "runtime_engine": self.engine,
             "artifacts": {
                 "model": "models/model_ann_cts_gamer.keras",
+                "weights_npz": "models/model_ann_weights.npz",
                 "scaler": "models/scaler_cts.pkl",
                 "scaler_params": "models/scaler_params_cts.json",
             },
@@ -410,7 +513,7 @@ class CTSPredictor:
                 "summary": "8 → 16 (ReLU) → Dropout (20%) → 8 (ReLU) → 3 (Softmax)",
                 "input_dim": 8,
                 "output_dim": 3,
-                "total_params": int(self.model.count_params()),
+                "total_params": self.total_params,
                 "layers": self.layer_summary,
             },
             "dataset_summary": {

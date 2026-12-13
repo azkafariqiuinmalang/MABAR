@@ -1,6 +1,4 @@
-flask
-tensorflow
-scikit-learn
-joblib
-numpy
-pandas
+# Lightweight production dependencies for Vercel Serverless (< 30 MB)
+# For full local TensorFlow/Keras mode, use: pip install -r requirements-local.txt
+flask>=3.0.0
+numpy>=1.26.0

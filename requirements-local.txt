@@ -1,0 +1,7 @@
+# Full local ML stack (TensorFlow/Keras + Scikit-learn)
+flask
+tensorflow
+scikit-learn
+joblib
+numpy
+pandas

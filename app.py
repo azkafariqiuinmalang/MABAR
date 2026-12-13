@@ -10,6 +10,7 @@ import csv
 import io
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from flask import Flask, Response, jsonify, render_template, request
@@ -17,7 +18,13 @@ from werkzeug.exceptions import HTTPException
 
 from services.predictor import ValidationError, get_predictor
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 app.config["JSON_SORT_KEYS"] = False
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 
